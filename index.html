@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Iglesia Fragmentos del Cielo • En Vivo</title>
+  <meta name="theme-color" content="#0b3b60" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0b3b60;
+      --primary-light: #16659c;
+      --accent: #00a8e8;
+      --warm: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: #0f172a; display: flex; justify-content: center; min-height: 100vh; color: var(--text); }
+    .app-shell { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; overflow-x: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: absolute; inset: 0; z-index: 999;
+      background: linear-gradient(170deg, #00a8e8 0%, #0b3b60 58%, #d97706 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 44px 24px 36px; color: white; text-align: center; transition: opacity 0.35s ease;
+    }
+    #splash-screen.hidden { opacity: 0; pointer-events: none; display: none; }
+    .splash-logo-wrap { background: rgba(255,255,255,0.97); padding: 14px; border-radius: 32px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); width: 185px; height: 185px; display: flex; align-items: center; justify-content: center; }
+    .btn-enter { background: #ffffff; color: var(--primary); border: none; padding: 15px 34px; border-radius: 999px; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.25); width: 100%; max-width: 280px; }
+
+    /* Top Bar */
+    .topbar { background: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40; }
+    .icon-btn { background: #f1f5f9; border: none; border-radius: 10px; padding: 8px 11px; font-size: 16px; font-weight: 700; color: var(--primary); cursor: pointer; }
+    .live-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: #166534; display: inline-flex; align-items: center; gap: 5px; }
+    .live-pill.offline { background: #fef3c7; color: #92400e; }
+
+    /* Role Simulator Bar */
+    .role-strip { background: #0b3b60; padding: 8px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .role-strip::-webkit-scrollbar { display: none; }
+    .role-chip { background: rgba(255,255,255,0.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .role-chip.active { background: #ffffff; color: var(--primary); }
+
+    /* Home Curved Portal */
+    .home-top { background: #ffffff; padding: 16px 20px 26px; text-align: center; }
+    .home-logo { width: 132px; height: 132px; margin: 4px auto 8px; display: flex; align-items: center; justify-content: center; }
+    .home-curve {
+      background: linear-gradient(180deg, #0b3b60 0%, #07263f 100%);
+      border-top-left-radius: 42px; border-top-right-radius: 42px;
+      padding: 24px 18px 36px; flex: 1; color: white; margin-top: -12px;
+    }
+    .grid-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+    .circle-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; background: none; border: none; color: white; padding: 0; }
+    .circle-icon { width: 64px; height: 64px; border-radius: 50%; background: #ffffff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 8px 18px rgba(0,0,0,0.25); margin-bottom: 7px; transition: transform 0.15s; }
+    .circle-item:active .circle-icon { transform: scale(0.93); }
+    .circle-label { font-size: 11.5px; font-weight: 600; line-height: 1.2; color: #f8fafc; }
+
+    /* Views */
+    .view-section { display: none; padding: 14px 14px 40px; flex: 1; }
+    .view-section.active { display: block; }
+    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--primary); margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; text-transform: uppercase; white-space: nowrap; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+
+    /* Inputs & Buttons */
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin-bottom: 8px; background: #f8fafc; }
+    .btn { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; width: auto; }
+    .btn-accent { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+
+    /* Editable highlight */
+    [contenteditable="true"] { outline: 1.5px dashed #0284c7; background: #f0f9ff; border-radius: 6px; padding: 3px 5px; }
+
+    /* Charts */
+    .chart-box { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 12px 6px 4px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 8px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 34px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #00a8e8, #0b3b60); transition: height 0.4s; min-height: 6px; }
+    .bar-val { font-size: 10px; font-weight: 800; color: var(--primary); margin-bottom: 3px; }
+    .bar-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+
+    /* Drawer Menu */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 275px; background: #ffffff; z-index: 90; transform: translateX(-100%); transition: transform 0.25s ease; padding: 18px 14px; display: flex; flex-direction: column; overflow-y: auto; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-item { padding: 11px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; background: none; text-align: left; width: 100%; }
+    .drawer-item:hover { background: #f1f5f9; }
+
+    /* Photos */
+    .photo-frame { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; margin: 8px 0; display: block; }
+    .avatar-circle { width: 44px; height: 44px; border-radius: 50%; background: #e0f2fe; color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+
+    /* Login Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: white; border-radius: 18px; padding: 18px; width: 100%; max-width: 360px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div style="margin-top:10px;">
+      <div style="font-size:13px; letter-spacing:1.5px; text-transform:uppercase; opacity:0.9;">Bienvenidos a</div>
+      <h1 style="margin:6px 0 0; font-size:25px; font-weight:900;">Iglesia Fragmentos del Cielo</h1>
+      <div style="font-size:12px; opacity:0.9; margin-top:4px;">Puerto Píritu • Bajo Cuidado RCA</div>
+    </div>
+    <div class="splash-logo-wrap" id="splash-logo-container"></div>
+    <div style="width:100%;">
+      <button class="btn-enter" onclick="enterApp()">Entrar a la App</button>
+      <div style="font-size:11px; opacity:0.85; margin-top:10px;">Plataforma Ministerial en Tiempo Real</div>
+    </div>
+  </div>
+
+  <!-- DRAWER MENU -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid #e2e8f0; margin-bottom:10px;">
+      <div id="drawer-logo" style="width:44px; height:44px;"></div>
+      <div>
+        <div style="font-weight:900; font-size:13px; color:var(--primary);">Fragmentos del Cielo</div>
+        <div id="drawer-role-label" style="font-size:11px; color:var(--muted);">Pastores Principales</div>
+      </div>
+    </div>
+    <button class="drawer-item" onclick="goView('home')">🏠 Portada Principal</button>
+    <button class="drawer-item" onclick="goView('cartelera')">📢 Cartelera, Horarios y Cumpleaños</button>
+    <button class="drawer-item" onclick="goView('celulas')">🕸️ Células y Discipulado G12</button>
+    <button class="drawer-item" onclick="goView('vision')">📊 Panel Pastor de la Visión</button>
+    <button class="drawer-item" onclick="goView('gobierno')">🏛️ Sala Pastores Principales</button>
+    <button class="drawer-item" onclick="goView('servicio')">🤝 Servicio y Tren Ministerial</button>
+    <button class="drawer-item" onclick="goView('nosotros')">🕊️ Nosotros y Cobertura RCA</button>
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:10px 0;" />
+    <button class="drawer-item" onclick="toggleEditMode()" id="drawer-edit-btn">✏️ Edición Rápida: OFF</button>
+    <button class="drawer-item" onclick="openLoginModal()">🔐 Acceso con Credenciales</button>
+    <button class="drawer-item" onclick="showSplash()">✨ Pantalla de Bienvenida</button>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      <button class="icon-btn" onclick="goView('home')" style="font-size:12px;">🏠 Menú</button>
+    </div>
+    <span id="firebase-status" class="live-pill offline">⏳ Conectando...</span>
+    <button class="icon-btn" onclick="toggleEditMode()" id="top-edit-btn" style="font-size:11px;">✏️ OFF</button>
+  </header>
+
+  <!-- ROLE SWITCHER -->
+  <div class="role-strip" id="role-strip">
+    <button class="role-chip active" onclick="setRole('Pastores Principales')">Pastores Principales</button>
+    <button class="role-chip" onclick="setRole('Pastor de la Visión')">Pastor Visión</button>
+    <button class="role-chip" onclick="setRole('Pastor 12')">Pastor 12</button>
+    <button class="role-chip" onclick="setRole('Líder de Célula')">Líder Célula</button>
+    <button class="role-chip" onclick="setRole('Servidor')">Servidor</button>
+    <button class="role-chip" onclick="setRole('Miembro')">Miembro</button>
+  </div>
+
+  <!-- VIEW: HOME -->
+  <section id="view-home" class="view-section active" style="padding:0; display:flex; flex-direction:column;">
+    <div class="home-top">
+      <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1px; text-transform:uppercase;">Iglesia</div>
+      <div class="home-logo" id="home-logo-container"></div>
+      <h2 style="margin:0; font-size:20px; font-weight:900; color:var(--primary);">Fragmentos del Cielo</h2>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">Puerto Píritu • Iglesia Reformada de América (RCA)</div>
+      <div id="edit-logo-bar" style="display:none; margin-top:8px;">
+        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Subir Logo Oficial
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'customLogo')" />
+        </label>
+      </div>
+    </div>
+    <div class="home-curve">
+      <div style="text-align:center; font-size:11px; opacity:0.85; margin-bottom:14px;">
+        Perfil activo: <strong id="home-active-role">Pastores Principales</strong>
+      </div>
+      <div class="grid-menu" id="home-grid-menu"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: CARTELERA, HORARIOS Y CUMPLEAÑOS -->
+  <section id="view-cartelera" class="view-section">
+    <div class="card" style="background:linear-gradient(135deg,#0b3b60,#16659c); color:white;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:11px; opacity:0.85; font-weight:700;">CONEXIÓN MATUTINA • LUN A VIE</div>
+          <div style="font-size:17px; font-weight:900; margin:2px 0;">Oración 5:00 AM (Google Meet)</div>
+        </div>
+        <a id="meet-link-btn" href="https://meet.google.com" target="_blank" class="btn btn-sm" style="background:#f59e0b; color:#0f172a; text-decoration:none;">Unirse</a>
+      </div>
+    </div>
+
+    <!-- CUMPLEAÑEROS DEL MES (SOLO LIDERAZGO AUTORIZADO) -->
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title">
+        <span>🎂 Cumpleañeros del Mes (Liderazgo)</span>
+        <select id="bday-month-select" onchange="renderBirthdays()" style="width:auto; margin:0; padding:4px 8px; font-size:11px; font-weight:700;">
+          <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
+          <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+          <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
+          <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre" selected>Diciembre</option>
+        </select>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Honrando a Pastores Principales, Pastor de la Visión, Pastores 12 y Líderes de Célula.</div>
+      <div id="bday-list"></div>
+      <div id="bday-admin-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+        <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:6px;">+ Registrar Cumpleañero del Liderazgo</div>
+        <input type="text" id="bday-name" placeholder="Nombre y Apellido" />
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="bday-day" min="1" max="31" placeholder="Día (1-31)" style="width:35%;" />
+          <select id="bday-role" style="width:65%;">
+            <option value="Pastores Principales">Pastores Principales</option>
+            <option value="Pastor de la Visión">Pastor de la Visión</option>
+            <option value="Pastor 12">Pastor 12</option>
+            <option value="Líder de Célula">Líder de Célula</option>
+          </select>
+        </div>
+        <input type="text" id="bday-detail" placeholder="Territorio o Célula (ej. Territorio Ónice)" />
+        <button class="btn btn-sm btn-accent" onclick="addBirthday()">Guardar Cumpleañero</button>
+      </div>
+    </div>
+
+    <!-- HORARIOS OFICIALES -->
+    <div class="card">
+      <div class="card-title"><span>🗓️ Horarios de Reuniones Fijas</span><span class="badge">Semanal</span></div>
+      <div class="editable-text" data-key="horariosText" style="font-size:12.5px; line-height:1.55;">
+        • <strong>Lunes a Viernes (5:00 AM):</strong> Altar de Oración Matutina por Google Meet.<br/>
+        • <strong>Martes (6:30 PM):</strong> Servicio de Enseñanza y Formación Bíblica.<br/>
+        • <strong>Viernes (6:30 PM):</strong> Reunión de Red y Discipulado.<br/>
+        • <strong>Domingos (10:00 AM):</strong> Gran Servicio de Celebración Familiar.<br/>
+        • <em>Nota: Las jornadas de Evangelismo se publican como eventos convocados.</em>
+      </div>
+    </div>
+
+    <!-- CARTELERA DE AVISOS Y EVENTOS CONVOCADOS -->
+    <div class="card">
+      <div class="card-title"><span>📢 Cartelera de Avisos y Convocatorias</span></div>
+      <div id="notices-list"></div>
+      <div id="notice-admin-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+        <select id="notice-tag">
+          <option value="Convocatoria Especial">Convocatoria Especial</option>
+          <option value="Evangelismo Programado">Evangelismo Programado</option>
+          <option value="Ayuno / Vigilia">Ayuno / Vigilia</option>
+          <option value="Aviso Congregacional">Aviso Congregacional</option>
+        </select>
+        <input type="text" id="notice-title" placeholder="Título del aviso o evento" />
+        <textarea id="notice-body" rows="2" placeholder="Detalles, lugar y hora..."></textarea>
+        <button class="btn btn-sm" onclick="addNotice()">Publicar en Cartelera</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: CÉLULAS Y DISCIPULADO G12 -->
+  <section id="view-celulas" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>🕸️ Reporte Semanal de Célula</span><span class="badge badge-green">Alimenta Gráficos</span></div>
+      <select id="rep-territorio">
+        <option value="Territorio Ónice (P12 Iván y María)">Territorio Ónice (P12 Iván y María)</option>
+        <option value="Territorio Zafiro (P12 Carlos y Ana)">Territorio Zafiro (P12 Carlos y Ana)</option>
+        <option value="Territorio Esmeralda (P12 Luis y Rosa)">Territorio Esmeralda (P12 Luis y Rosa)</option>
+      </select>
+      <input type="text" id="rep-celula" placeholder="Nombre de la Célula (ej. Célula Betania)" value="Célula Betania" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <input type="number" id="rep-asistencia" placeholder="Asistencia Total" />
+        <input type="number" id="rep-almas" placeholder="Almas Ganadas" />
+        <input type="number" id="rep-consolidadas" placeholder="Almas Consolidadas" />
+        <input type="number" id="rep-nuevas" placeholder="Células Nuevas" value="0" />
+      </div>
+      <input type="number" id="rep-ofrenda" placeholder="Ofrenda en Célula ($)" />
+      <button class="btn btn-success" onclick="submitWeeklyReport()">📤 Enviar Reporte Semanal en Vivo</button>
+    </div>
+
+    <!-- REGISTRO DE MIEMBROS Y CONTROL DE DISCIPULADO -->
+    <div class="card">
+      <div class="card-title"><span>🎓 Discipulado y Bautismos por Miembro</span></div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="disc-name" placeholder="Nombre del discípulo" style="margin:0;" />
+        <select id="disc-baptized" style="width:45%; margin:0;">
+          <option value="Bautizado">💧 Bautizado</option>
+          <option value="No Bautizado">⏳ No Bautizado</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <select id="disc-level" style="margin:0;">
+          <option value="Nivel I">Nivel I</option>
+          <option value="Nivel II">Nivel II</option>
+          <option value="Nivel III">Nivel III</option>
+          <option value="Graduado">Graduado</option>
+        </select>
+        <button class="btn btn-sm" onclick="addDisciple()">+ Agregar</button>
+      </div>
+      <div id="disciples-list" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- RELOJ ROTATIVO GUARDIA PASTORES 12 -->
+    <div class="card">
+      <div class="card-title"><span>🛡️ Guardia Mensual en Casa (Pastores 12)</span><span class="badge badge-amber">Rotativo</span></div>
+      <div class="editable-text" data-key="guardiaText" style="font-size:12.5px; line-height:1.5;">
+        • <strong>Turno Actual:</strong> P12 Iván y María (Atención de altar, recepción de nuevos y orden general).<br/>
+        • <strong>Próximo Turno:</strong> P12 Carlos y Ana.
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: PANEL PASTOR DE LA VISIÓN (GRÁFICOS EN VIVO) -->
+  <section id="view-vision" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>📊 Estadísticas Mensuales (Semana a Semana)</span><span class="badge badge-green">En Vivo</span></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; margin-bottom:10px;">
+        <div style="background:#f0f9ff; padding:8px; border-radius:10px;">
+          <div style="font-size:18px; font-weight:900; color:var(--primary);" id="stat-asistencia">0</div>
+          <div style="font-size:10px; color:var(--muted); font-weight:700;">Asistencia</div>
+        </div>
+        <div style="background:#dcfce7; padding:8px; border-radius:10px;">
+          <div style="font-size:18px; font-weight:900; color:#15803d;" id="stat-almas">0</div>
+          <div style="font-size:10px; color:var(--muted); font-weight:700;">Almas Ganadas</div>
+        </div>
+        <div style="background:#fef3c7; padding:8px; border-radius:10px;">
+          <div style="font-size:18px; font-weight:900; color:#b45309;" id="stat-consolidadas">0</div>
+          <div style="font-size:10px; color:var(--muted); font-weight:700;">Consolidadas</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; color:var(--primary);">Crecimiento Semanal de Asistencia Celular</div>
+      <div class="chart-box" id="chart-asistencia"></div>
+
+      <div style="font-size:12px; font-weight:800; color:var(--primary); margin-top:12px;">Almas Ganadas por Semana</div>
+      <div class="chart-box" id="chart-almas"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📣 Refuerzo de Visión (General o Puntual)</span></div>
+      <select id="vision-target">
+        <option value="General (Toda la Red)">General (Toda la Red)</option>
+        <option value="Territorio Ónice">Puntual: Territorio Ónice</option>
+        <option value="Territorio Zafiro">Puntual: Territorio Zafiro</option>
+      </select>
+      <textarea id="vision-msg" rows="2" placeholder="Escribe la palabra de enfoque o dirección semanal..."></textarea>
+      <button class="btn" onclick="sendVisionReinforcement()">Enviar Dirección de Visión</button>
+      <div id="vision-feed" style="margin-top:10px; font-size:12px;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: SALA PASTORES PRINCIPALES -->
+  <section id="view-gobierno" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>🏛️ Informe Ejecutivo y Plan de Trabajo</span><span class="badge">Gobierno</span></div>
+      <div style="font-size:12px; font-weight:800; color:#15803d;">✅ Puntos Fuertes:</div>
+      <div class="editable-text" data-key="puntosFuertes" style="font-size:12.5px; margin-bottom:8px;">Consolidación constante en células familiares y fidelidad en el altar de oración de las 5:00 AM.</div>
+      <div style="font-size:12px; font-weight:800; color:#b45309;">⚠️ Puntos que Requieren Atención:</div>
+      <div class="editable-text" data-key="puntosAtencion" style="font-size:12.5px; margin-bottom:8px;">Acompañar a los nuevos creyentes hasta completar el Nivel I de discipulado y bautismo en agua.</div>
+      <div style="font-size:12px; font-weight:800; color:var(--primary);">📋 Plan de Trabajo del Mes:</div>
+      <div class="editable-text" data-key="planTrabajo" style="font-size:12.5px;">Reunión mensual de evaluación con Pastores 12 y apertura de 2 nuevas células de extensión.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚡ Convocatorias Rápidas de Gobierno</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button class="btn btn-sm" onclick="quickCall('Reunión Mensual Pastores 12')">Convocar P12</button>
+        <button class="btn btn-sm btn-accent" onclick="quickCall('Ayuno Congregacional')">Convocar Ayuno</button>
+        <button class="btn btn-sm btn-outline" onclick="quickCall('Vigilia de Clamor')">Convocar Vigilia</button>
+        <button class="btn btn-sm btn-success" onclick="quickCall('Jornada Evangelística')">Convocar Evangelismo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🎖️ Nombramientos Ministeriales</span></div>
+      <input type="text" id="nom-name" placeholder="Nombre del líder aprobado" />
+      <select id="nom-role">
+        <option value="Pastor 12">Pastor 12</option>
+        <option value="Líder de Célula">Líder de Célula</option>
+        <option value="Co_Líder">Co_Líder</option>
+      </select>
+      <button class="btn btn-sm" onclick="approveLeader()">Ratificar Nombramiento</button>
+      <div id="nom-list" style="margin-top:8px; font-size:12px;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: SERVICIO Y TREN MINISTERIAL -->
+  <section id="view-servicio" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>🤝 Servicio y Tren Ministerial</span><span class="badge">Cuadrante</span></div>
+      <div class="editable-text" data-key="trenText" style="font-size:12.5px; line-height:1.55;">
+        • <strong>Alineación Dominical (9:15 AM):</strong> Oración de cobertura con todo el Tren Ministerial antes del culto.<br/>
+        • <strong>Ujieres y Protocolo:</strong> Equipo A (Recepción, orden y atención de visitantes).<br/>
+        • <strong>Alabanza y Multimedia:</strong> Ensayo general Viernes 5:00 PM.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🙏 Peticiones de Oración y Consejería</span></div>
+      <input type="text" id="prayer-name" placeholder="Tu nombre" />
+      <textarea id="prayer-text" rows="2" placeholder="Escribe tu petición de oración o solicitud de cita pastoral..."></textarea>
+      <button class="btn" onclick="sendPrayer()">Enviar a Intercesión Pastoral</button>
+      <div id="prayer-list" style="margin-top:10px; font-size:12px;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: NOSOTROS Y COBERTURA RCA -->
+  <section id="view-nosotros" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>🕊️ Nuestra Visión y Misión</span></div>
+      <div class="editable-text" data-key="visionMisionText" style="font-size:12.5px; line-height:1.55;">
+        <strong>Visión:</strong> Ser una iglesia que manifiesta el Reino de Dios en la tierra, formando discípulos de Cristo bajo la visión celular, restaurando familias y llevando fragmentos del cielo a cada hogar.<br/><br/>
+        <strong>Misión:</strong> Ganar almas para Cristo, consolidarlas en la fe, discipularlas en la Palabra y enviarlas a servir con excelencia.
+      </div>
+    </div>
+
+    <!-- PASTORES PRINCIPALES -->
+    <div class="card">
+      <div class="card-title">
+        <span>👨‍👩‍👧‍👦 Nuestros Pastores Principales</span>
+        <span class="badge badge-green">PASTORES COMISIONADOS RCA</span>
+      </div>
+      <img id="img-pastores" class="photo-frame" style="display:none;" alt="Pastores Principales" />
+      <div style="margin-bottom:8px;">
+        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Cargar / Cambiar Foto Pastores Principales
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'photoPastores')" />
+        </label>
+      </div>
+      <div class="editable-text" data-key="pastoresBio" style="font-size:12.5px; line-height:1.55;">
+        <strong>Pastores Driannys J. Fariñas R. y Estela de Fariñas</strong><br/>
+        Pastores Principales de la Iglesia Fragmentos del Cielo en Puerto Píritu (desde 2018) y Pastores Comisionados certificados por la Iglesia Reformada de América (RCA). Junto a su hogar conformado por sus 3 hijos, desarrollan una trayectoria ministerial conjunta desde 2006 enfocada en la familia, la enseñanza bíblica, la consejería pastoral y la multiplicación celular.
+      </div>
+    </div>
+
+    <!-- COBERTURA APOSTÓLICA -->
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ Nuestra Cobertura Apostólica</span>
+        <span class="badge">MIROV</span>
+      </div>
+      <img id="img-cobertura" class="photo-frame" style="display:none;" alt="Cobertura Apostólica" />
+      <div style="margin-bottom:8px;">
+        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Cargar / Cambiar Foto Cobertura
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'photoCobertura')" />
+        </label>
+      </div>
+      <div class="editable-text" data-key="coberturaBio" style="font-size:12.5px; line-height:1.55;">
+        <strong>Apóstoles Fernando y Mildian Fuentes</strong><br/>
+        Cobertura espiritual y apostólica a través del Ministerio de Restauración Obra de Vida (MIROV), acompañando el crecimiento ministerial de nuestra congregación en el estado Anzoátegui.
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px; color:var(--primary);">🔐 Acceso Ministerial</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">Ingresa con tu clave asignada o usa el selector superior en modo prueba.</p>
+      <select id="login-role">
+        <option value="Pastores Principales">Pastores Principales</option>
+        <option value="Pastor de la Visión">Pastor de la Visión</option>
+        <option value="Pastor 12">Pastor 12</option>
+        <option value="Líder de Célula">Líder de Célula</option>
+      </select>
+      <input type="password" id="login-pass" placeholder="Clave ministerial (Prueba: 1234)" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="verifyLogin()">Ingresar</button>
+        <button class="btn btn-outline" onclick="closeLoginModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIREBASE SDK (COMPAT) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCiKpIhZXiNqNb77XKFB9Nr_AlVAJm7M2I",
+    authDomain: "fragmentos-del-cielo.firebaseapp.com",
+    projectId: "fragmentos-del-cielo",
+    storageBucket: "fragmentos-del-cielo.firebasestorage.app",
+    messagingSenderId: "192588682726",
+    appId: "1:192588682726:web:e20bc8d7ea92b07870b227"
+  };
+
+  let db = null;
+  let docRef = null;
+  let editMode = false;
+  let currentRole = 'Pastores Principales';
+
+  const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 240 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fcBody" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00e5ff"/>
+        <stop offset="55%" stop-color="#0091ea"/>
+        <stop offset="100%" stop-color="#0b3b60"/>
+      </linearGradient>
+      <linearGradient id="fcGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e0f7fa"/>
+        <stop offset="100%" stop-color="#80deea"/>
+      </linearGradient>
+    </defs>
+    <!-- Fragmentos de cristal -->
+    <polygon points="22,60 55,34 45,78" fill="url(#fcGlass)" stroke="#4dd0e1" stroke-width="1.5"/>
+    <polygon points="185,38 220,72 176,86" fill="url(#fcGlass)" stroke="#4dd0e1" stroke-width="1.5"/>
+    <polygon points="18,148 54,132 42,174" fill="url(#fcGlass)" stroke="#4dd0e1" stroke-width="1.5"/>
+    <polygon points="188,136 222,164 178,182" fill="url(#fcGlass)" stroke="#4dd0e1" stroke-width="1.5"/>
+    <polygon points="64,22 86,16 74,42" fill="#b2ebf2"/>
+    <polygon points="154,188 178,196 158,212" fill="#b2ebf2"/>
+    <!-- Cruz estilizada derecha -->
+    <path d="M126 36 C144 36 164 46 174 60 L152 68 L152 146 C152 162 136 172 126 172 L134 148 L134 68 L112 68 L112 50 L134 50 Z" fill="url(#fcBody)"/>
+    <!-- Paloma / Llama ascendente izquierda -->
+    <path d="M46 112 C66 112 80 124 88 134 C108 156 142 152 162 124 C152 168 106 184 72 162 C52 150 42 128 46 112 Z" fill="url(#fcBody)"/>
+    <path d="M68 118 C66 92 84 68 104 54 C94 78 96 98 110 112 C94 118 78 122 68 118 Z" fill="#00b0ff"/>
+    <!-- Texto institucional -->
+    <text x="120" y="212" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="21" fill="#0b3b60">Fragmentos del Cielo</text>
+  </svg>`;
+
+  let appState = {
+    customLogo: '',
+    photoPastores: '',
+    photoCobertura: '',
+    texts: {},
+    birthdays: [
+      { id: 1, name: 'Pastor Driannys Fariñas', day: 30, month: 'Junio', role: 'Pastores Principales', detail: 'Iglesia Fragmentos del Cielo' },
+      { id: 2, name: 'P12 Iván y María', day: 14, month: 'Diciembre', role: 'Pastor 12', detail: 'Territorio Ónice' },
+      { id: 3, name: 'Líder Pedro Gómez', day: 22, month: 'Diciembre', role: 'Líder de Célula', detail: 'Célula Betania' }
+    ],
+    notices: [
+      { id: 1, tag: 'Oración Matutina', title: 'Altar de Oración 5:00 AM', body: 'Conéctate de Lunes a Viernes por Google Meet para clamar por nuestras familias y Puerto Píritu.' }
+    ],
+    weeklyStats: [
+      { label: 'Sem 1', asistencia: 68, almas: 5, consolidadas: 4 },
+      { label: 'Sem 2', asistencia: 74, almas: 7, consolidadas: 5 },
+      { label: 'Sem 3', asistencia: 82, almas: 9, consolidadas: 7 },
+      { label: 'Actual', asistencia: 89, almas: 11, consolidadas: 8 }
+    ],
+    disciples: [
+      { id: 1, name: 'Ana Martínez', baptized: 'Bautizado', level: 'Nivel II', classes: 6 },
+      { id: 2, name: 'José Rodríguez', baptized: 'No Bautizado', level: 'Nivel I', classes: 3 }
+    ],
+    visionFeed: ['Enfoque del mes: Consolidar cada visita en las primeras 48 horas.'],
+    nominations: ['P12 Iván y María — Territorio Ónice (Ratificado)'],
+    prayers: []
+  };
+
+  function initFirebase() {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      docRef = db.collection('iglesia_fragmentos').doc('estado_en_vivo');
+
+      docRef.onSnapshot((snap) => {
+        const badge = document.getElementById('firebase-status');
+        badge.textContent = '🟢 En Vivo • Firebase';
+        badge.classList.remove('offline');
+        if (snap.exists) {
+          appState = { ...appState, ...snap.data() };
+          renderAll();
+        } else {
+          saveState();
+        }
+      }, (err) => {
+        console.warn('Firestore fallback local:', err);
+        document.getElementById('firebase-status').textContent = '🟡 Modo Local';
+      });
+    } catch (e) {
+      document.getElementById('firebase-status').textContent = '🟡 Modo Local';
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem('fc_live_backup', JSON.stringify(appState));
+    if (docRef) {
+      docRef.set(appState, { merge: true }).catch(e => console.warn(e));
+    }
+  }
+
+  function enterApp() {
+    document.getElementById('splash-screen').classList.add('hidden');
+  }
+  function showSplash() {
+    toggleDrawer(false);
+    document.getElementById('splash-screen').classList.remove('hidden');
+  }
+  function toggleDrawer(open) {
+    document.getElementById('drawer').classList.toggle('open', open);
+    document.getElementById('drawer-backdrop').classList.toggle('open', open);
+  }
+  function goView(id) {
+    toggleDrawer(false);
+    document.querySelectorAll('.view-section').forEach(el => {
+      el.classList.remove('active');
+      el.style.display = 'none';
+    });
+    const target = document.getElementById('view-' + id);
+    if (target) {
+      target.classList.add('active');
+      target.style.display = id === 'home' ? 'flex' : 'block';
+    }
+  }
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('home-active-role').textContent = role;
+    document.getElementById('drawer-role-label').textContent = role;
+    document.querySelectorAll('.role-chip').forEach(c => {
+      c.classList.toggle('active', c.textContent.includes(role.split(' ')[0]));
+    });
+    renderHomeGrid();
+  }
+
+  function renderHomeGrid() {
+    const baseItems = [
+      { icon: '🌅', label: 'Oración 5AM', action: () => window.open('https://meet.google.com', '_blank') },
+      { icon: '📢', label: 'Cartelera y Cumpleaños', action: () => goView('cartelera') },
+      { icon: '🗓️', label: 'Horarios', action: () => goView('cartelera') },
+      { icon: '🕸️', label: 'Células G12', action: () => goView('celulas') },
+      { icon: '🤝', label: 'Servicio', action: () => goView('servicio') },
+      { icon: '🕊️', label: 'Nosotros', action: () => goView('nosotros') }
+    ];
+    if (currentRole === 'Pastores Principales') {
+      baseItems.push({ icon: '🏛️', label: 'Gobierno', action: () => goView('gobierno') });
+      baseItems.push({ icon: '📊', label: 'Estadísticas', action: () => goView('vision') });
+      baseItems.push({ icon: '🎖️', label: 'Nombramientos', action: () => goView('gobierno') });
+    } else if (currentRole === 'Pastor de la Visión') {
+      baseItems.push({ icon: '📊', label: 'Gráficos Visión', action: () => goView('vision') });
+      baseItems.push({ icon: '📣', label: 'Refuerzo Visión', action: () => goView('vision') });
+      baseItems.push({ icon: '🛡️', label: 'Territorios', action: () => goView('celulas') });
+    } else if (currentRole === 'Pastor 12' || currentRole === 'Líder de Célula') {
+      baseItems.push({ icon: '📤', label: 'Reportar Célula', action: () => goView('celulas') });
+      baseItems.push({ icon: '🎓', label: 'Discipulado', action: () => goView('celulas') });
+      baseItems.push({ icon: '🛡️', label: 'Guardia P12', action: () => goView('celulas') });
+    } else {
+      baseItems.push({ icon: '🙏', label: 'Pedir Oración', action: () => goView('servicio') });
+      baseItems.push({ icon: '🎓', label: 'Mi Discipulado', action: () => goView('celulas') });
+      baseItems.push({ icon: '🔐', label: 'Acceso Líder', action: () => openLoginModal() });
+    }
+
+    const grid = document.getElementById('home-grid-menu');
+    grid.innerHTML = '';
+    baseItems.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'circle-item';
+      btn.innerHTML = `<div class="circle-icon">${item.icon}</div><div class="circle-label">${item.label}</div>`;
+      btn.onclick = item.action;
+      grid.appendChild(btn);
+    });
+  }
+
+  function toggleEditMode() {
+    editMode = !editMode;
+    document.getElementById('top-edit-btn').textContent = editMode ? '✏️ ON' : '✏️ OFF';
+    document.getElementById('drawer-edit-btn').textContent = editMode ? '✏️ Edición Rápida: ON' : '✏️ Edición Rápida: OFF';
+    document.getElementById('edit-logo-bar').style.display = editMode ? 'block' : 'none';
+    document.getElementById('bday-admin-box').style.display = editMode ? 'block' : 'none';
+    document.getElementById('notice-admin-box').style.display = editMode ? 'block' : 'none';
+
+    document.querySelectorAll('.editable-text').forEach(el => {
+      el.contentEditable = editMode ? 'true' : 'false';
+      if (!editMode) {
+        const k = el.getAttribute('data-key');
+        if (k) appState.texts[k] = el.innerHTML;
+      }
+    });
+    if (!editMode) saveState();
+  }
+
+  function uploadImage(event, stateKey) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 520;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        appState[stateKey] = canvas.toDataURL('image/jpeg', 0.78);
+        saveState();
+        renderAll();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderLogosAndPhotos() {
+    const logoHtml = appState.customLogo
+      ? `<img src="${appState.customLogo}" style="width:100%; height:100%; object-fit:contain;" />`
+      : DEFAULT_SVG_LOGO;
+    document.getElementById('splash-logo-container').innerHTML = logoHtml;
+    document.getElementById('home-logo-container').innerHTML = logoHtml;
+    document.getElementById('drawer-logo').innerHTML = logoHtml;
+
+    const pImg = document.getElementById('img-pastores');
+    if (appState.photoPastores) { pImg.src = appState.photoPastores; pImg.style.display = 'block'; }
+    const cImg = document.getElementById('img-cobertura');
+    if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block'; }
+  }
+
+  function renderBirthdays() {
+    const month = document.getElementById('bday-month-select').value;
+    const allowedRoles = ['Pastores Principales', 'Pastor de la Visión', 'Pastor 12', 'Líder de Célula'];
+    const filtered = (appState.birthdays || []).filter(b => b.month === month && allowedRoles.includes(b.role));
+    const list = document.getElementById('bday-list');
+    if (!filtered.length) {
+      list.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:6px 0;">No hay cumpleañeros registrados del liderazgo en ${month}.</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(b => `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div class="avatar-circle">${b.day}</div>
+          <div>
+            <div style="font-size:13px; font-weight:800;">${b.name}</div>
+            <div style="font-size:11px; color:var(--primary); font-weight:700;">${b.role} • ${b.detail || ''}</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-success" onclick="copyFelicitacion('${b.name.replace(/'/g, "")}')">📲 Felicitar</button>
+      </div>
+    `).join('');
+  }
+
+  function addBirthday() {
+    const name = document.getElementById('bday-name').value.trim();
+    const day = parseInt(document.getElementById('bday-day').value, 10);
+    const role = document.getElementById('bday-role').value;
+    const detail = document.getElementById('bday-detail').value.trim();
+    const month = document.getElementById('bday-month-select').value;
+    if (!name || !day) return alert('Completa nombre y día.');
+    appState.birthdays.push({ id: Date.now(), name, day, month, role, detail });
+    document.getElementById('bday-name').value = '';
+    document.getElementById('bday-day').value = '';
+    document.getElementById('bday-detail').value = '';
+    saveState();
+    renderBirthdays();
+  }
+
+  function copyFelicitacion(name) {
+    const msg = `¡Feliz cumpleaños ${name}! Que el Señor siga derramando fragmentos del cielo sobre tu vida, familia y ministerio. Bendiciones de parte de tu familia Iglesia Fragmentos del Cielo.`;
+    if (navigator.clipboard) navigator.clipboard.writeText(msg);
+    alert("Mensaje de felicitación copiado listo para pegar en WhatsApp:\n\n" + msg);
+  }
+
+  function renderNotices() {
+    const list = document.getElementById('notices-list');
+    list.innerHTML = (appState.notices || []).map(n => `
+      <div style="padding:8px 0; border-bottom:1px solid #f1f5f9;">
+        <span class="badge">${n.tag}</span>
+        <div style="font-size:13px; font-weight:800; margin-top:4px;">${n.title}</div>
+        <div style="font-size:12px; color:var(--muted);">${n.body}</div>
+      </div>
+    `).join('');
+  }
+
+  function addNotice() {
+    const tag = document.getElementById('notice-tag').value;
+    const title = document.getElementById('notice-title').value.trim();
+    const body = document.getElementById('notice-body').value.trim();
+    if (!title) return;
+    appState.notices.unshift({ id: Date.now(), tag, title, body });
+    document.getElementById('notice-title').value = '';
+    document.getElementById('notice-body').value = '';
+    saveState();
+    renderNotices();
+  }
+
+  function submitWeeklyReport() {
+    const asis = parseInt(document.getElementById('rep-asistencia').value || '0', 10);
+    const almas = parseInt(document.getElementById('rep-almas').value || '0', 10);
+    const cons = parseInt(document.getElementById('rep-consolidadas').value || '0', 10);
+    if (!asis && !almas) return alert('Ingresa los datos de asistencia o almas ganadas.');
+    const last = appState.weeklyStats[appState.weeklyStats.length - 1];
+    last.asistencia += asis;
+    last.almas += almas;
+    last.consolidadas += cons;
+    saveState();
+    renderCharts();
+    alert('✅ Reporte semanal enviado en vivo. Las gráficas del Pastor de la Visión se han actualizado.');
+  }
+
+  function renderCharts() {
+    const stats = appState.weeklyStats || [];
+    const last = stats[stats.length - 1] || { asistencia: 0, almas: 0, consolidadas: 0 };
+    document.getElementById('stat-asistencia').textContent = last.asistencia;
+    document.getElementById('stat-almas').textContent = last.almas;
+    document.getElementById('stat-consolidadas').textContent = last.consolidadas;
+
+    const maxAsis = Math.max(100, ...stats.map(s => s.asistencia));
+    document.getElementById('chart-asistencia').innerHTML = stats.map(s => `
+      <div class="bar-col">
+        <div class="bar-val">${s.asistencia}</div>
+        <div class="bar-fill" style="height:${Math.round((s.asistencia / maxAsis) * 80)}px;"></div>
+        <div class="bar-lbl">${s.label}</div>
+      </div>
+    `).join('');
+
+    const maxAlmas = Math.max(15, ...stats.map(s => s.almas));
+    document.getElementById('chart-almas').innerHTML = stats.map(s => `
+      <div class="bar-col">
+        <div class="bar-val">${s.almas}</div>
+        <div class="bar-fill" style="height:${Math.round((s.almas / maxAlmas) * 80)}px; background:linear-gradient(180deg,#22c55e,#15803d);"></div>
+        <div class="bar-lbl">${s.label}</div>
+      </div>
+    `).join('');
+  }
+
+  function addDisciple() {
+    const name = document.getElementById('disc-name').value.trim();
+    const baptized = document.getElementById('disc-baptized').value;
+    const level = document.getElementById('disc-level').value;
+    if (!name) return;
+    appState.disciples.push({ id: Date.now(), name, baptized, level, classes: 1 });
+    document.getElementById('disc-name').value = '';
+    saveState();
+    renderDisciples();
+  }
+
+  function incClass(id) {
+    const d = appState.disciples.find(x => x.id === id);
+    if (d && d.classes < 12) { d.classes += 1; saveState(); renderDisciples(); }
+  }
+
+  function renderDisciples() {
+    document.getElementById('disciples-list').innerHTML = (appState.disciples || []).map(d => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f1f5f9;">
+        <div>
+          <div style="font-size:12.5px; font-weight:800;">${d.name} <span class="badge ${d.baptized === 'Bautizado' ? 'badge-green' : 'badge-amber'}">${d.baptized}</span></div>
+          <div style="font-size:11px; color:var(--muted);">${d.level} • Clase ${d.classes}/12</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="incClass(${d.id})">+ Clase</button>
+      </div>
+    `).join('');
+  }
+
+  function sendVisionReinforcement() {
+    const target = document.getElementById('vision-target').value;
+    const msg = document.getElementById('vision-msg').value.trim();
+    if (!msg) return;
+    appState.visionFeed.unshift(`[${target}] ${msg}`);
+    document.getElementById('vision-msg').value = '';
+    saveState();
+    renderLists();
+  }
+
+  function quickCall(title) {
+    appState.notices.unshift({ id: Date.now(), tag: 'Convocatoria Oficial', title, body: 'Convocado por los Pastores Principales. Favor confirmar asistencia con su Pastor 12.' });
+    saveState();
+    renderNotices();
+    alert('📢 Convocatoria publicada en la cartelera en tiempo real: ' + title);
+  }
+
+  function approveLeader() {
+    const name = document.getElementById('nom-name').value.trim();
+    const role = document.getElementById('nom-role').value;
+    if (!name) return;
+    appState.nominations.unshift(`${role}: ${name} (Ratificado)`);
+    document.getElementById('nom-name').value = '';
+    saveState();
+    renderLists();
+  }
+
+  function sendPrayer() {
+    const name = document.getElementById('prayer-name').value.trim() || 'Anónimo';
+    const text = document.getElementById('prayer-text').value.trim();
+    if (!text) return;
+    appState.prayers.unshift(`${name}: ${text}`);
+    document.getElementById('prayer-text').value = '';
+    saveState();
+    renderLists();
+    alert('🙏 Petición enviada al equipo pastoral.');
+  }
+
+  function renderLists() {
+    document.getElementById('vision-feed').innerHTML = (appState.visionFeed || []).map(v => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">• ${v}</div>`).join('');
+    document.getElementById('nom-list').innerHTML = (appState.nominations || []).map(n => `<div style="padding:4px 0;">🎖️ ${n}</div>`).join('');
+    document.getElementById('prayer-list').innerHTML = (appState.prayers || []).map(p => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">🙏 ${p}</div>`).join('');
+  }
+
+  function openLoginModal() { toggleDrawer(false); document.getElementById('login-modal').classList.add('open'); }
+  function closeLoginModal() { document.getElementById('login-modal').classList.remove('open'); }
+  function verifyLogin() {
+    const role = document.getElementById('login-role').value;
+    const pass = document.getElementById('login-pass').value;
+    if (pass === '1234' || pass === 'fragmentos2026') {
+      setRole(role);
+      closeLoginModal();
+      alert('✅ Bienvenido, sesión iniciada como ' + role);
+    } else {
+      alert('Clave incorrecta (En fase piloto usa: 1234)');
+    }
+  }
+
+  function renderAll() {
+    renderLogosAndPhotos();
+    renderHomeGrid();
+    renderBirthdays();
+    renderNotices();
+    renderCharts();
+    renderDisciples();
+    renderLists();
+    document.querySelectorAll('.editable-text').forEach(el => {
+      const k = el.getAttribute('data-key');
+      if (k && appState.texts && appState.texts[k]) el.innerHTML = appState.texts[k];
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const cached = localStorage.getItem('fc_live_backup');
+    if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e){} }
+    renderAll();
+    initFirebase();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  });
+</script>
+</body>
+</html>
