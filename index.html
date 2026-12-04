@@ -96,7 +96,15 @@
     .drawer-item:hover { background: #f1f5f9; }
 
     /* Photos */
-    .photo-frame { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; margin: 8px 0; display: block; }
+    .photo-frame {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
     .avatar-circle { width: 44px; height: 44px; border-radius: 50%; background: #e0f2fe; color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
 
     /* Login Modal */
