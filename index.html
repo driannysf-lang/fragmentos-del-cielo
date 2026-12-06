@@ -197,75 +197,46 @@
     </div>
   </section>
 
-  <!-- VIEW: CARTELERA, HORARIOS Y CUMPLEAÑOS -->
+  <!--   <!-- VIEW: PASTORES DE LA VISIÓN (RESTRINGIDA - ALIMENTA CUMPLEAÑOS AUTOMÁTICAMENTE) -->
   <section id="view-cartelera" class="view-section">
-    <div class="card" style="background:linear-gradient(135deg,#0b3b60,#16659c); color:white;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div style="font-size:11px; opacity:0.85; font-weight:700;">CONEXIÓN MATUTINA • LUN A VIE</div>
-          <div style="font-size:17px; font-weight:900; margin:2px 0;">Oración 5:00 AM (Google Meet)</div>
-        </div>
-        <a id="meet-link-btn" href="https://meet.google.com" target="_blank" class="btn btn-sm" style="background:#f59e0b; color:#0f172a; text-decoration:none;">Unirse</a>
-      </div>
+    <div class="card" style="background:linear-gradient(135deg,#0f172a,#0284c7); color:#fff;">
+      <div style="font-size:11px; opacity:0.85; text-transform:uppercase; letter-spacing:1px;">Estructura Ministerial</div>
+      <div style="font-size:19px; font-weight:900; margin:4px 0;">👥 Pastores de la Visión</div>
+      <div style="font-size:12px; opacity:0.9;">Directorio oficial del liderazgo. Las fechas de nacimiento registradas aquí alimentan automáticamente la cartelera de cumpleaños en <strong>Servicios</strong>.</div>
     </div>
 
-    <!-- CUMPLEAÑEROS DEL MES (SOLO LIDERAZGO AUTORIZADO) -->
-    <div class="card" style="border-left:4px solid #f59e0b;">
-      <div class="card-title">
-        <span>🎂 Cumpleañeros del Mes (Liderazgo)</span>
-        <select id="bday-month-select" onchange="renderBirthdays()" style="width:auto; margin:0; padding:4px 8px; font-size:11px; font-weight:700;">
-          <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
-          <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
-          <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
-          <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre" selected>Diciembre</option>
-        </select>
-      </div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Honrando a Pastores Principales, Pastor de la Visión, Pastores 12 y Líderes de Célula.</div>
-      <div id="bday-list"></div>
-      <div id="bday-admin-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-        <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:6px;">+ Registrar Cumpleañero del Liderazgo</div>
-        <input type="text" id="bday-name" placeholder="Nombre y Apellido" />
-        <div style="display:flex; gap:6px;">
-          <input type="number" id="bday-day" min="1" max="31" placeholder="Día (1-31)" style="width:35%;" />
-          <select id="bday-role" style="width:65%;">
-            <option value="Pastores Principales">Pastores Principales</option>
-            <option value="Pastor de la Visión">Pastor de la Visión</option>
-            <option value="Pastor 12">Pastor 12</option>
-            <option value="Líder de Célula">Líder de Célula</option>
-          </select>
-        </div>
-        <input type="text" id="bday-detail" placeholder="Territorio o Célula (ej. Territorio Ónice)" />
-        <button class="btn btn-sm btn-accent" onclick="addBirthday()">Guardar Cumpleañero</button>
-      </div>
+    <!-- REGISTRO DE LIDERAZGO (CON FECHA DE NACIMIENTO Y FOTO) -->
+    <div class="card" id="leadership-reg-card">
+      <div class="card-title"><span>📝 Registro Oficial de Liderazgo</span></div>
+      <select id="lead-role-input">
+        <option value="Pastores Principales">Pastores Principales</option>
+        <option value="Pastor de la Visión">Pastor Responsable de la Visión (Pareja)</option>
+        <option value="Pastor 12">Pastor 12 (Personal o Pareja)</option>
+        <option value="Líder de Célula">Líder de Célula (Personal)</option>
+      </select>
+      <input type="text" id="lead-name-input" placeholder="Nombre(s) y Apellido(s) *" />
+      <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin:4px 0;">Fecha de Nacimiento (Alimenta Cumpleaños) *</label>
+      <input type="date" id="lead-dob-input" />
+      <input type="text" id="lead-territory-input" placeholder="Territorio asignado o Red / Pastor 12 al que pertenece" />
+      <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin:4px 0;">Foto (En pareja para Visión/P12, personal para Líderes)</label>
+      <input type="file" id="lead-photo-input" accept="image/*" />
+      <button class="btn btn-success" style="margin-top:8px;" onclick="registerLeaderProfile()">+ Guardar en Directorio y Cumpleaños</button>
     </div>
 
-    <!-- HORARIOS OFICIALES -->
+    <!-- LISTADO VISUAL POR JERARQUÍA -->
     <div class="card">
-      <div class="card-title"><span>🗓️ Horarios de Reuniones Fijas</span><span class="badge">Semanal</span></div>
-      <div class="editable-text" data-key="horariosText" style="font-size:12.5px; line-height:1.55;">
-        • <strong>Lunes a Viernes (5:00 AM):</strong> Altar de Oración Matutina por Google Meet.<br/>
-        • <strong>Martes (6:30 PM):</strong> Servicio de Enseñanza y Formación Bíblica.<br/>
-        • <strong>Viernes (6:30 PM):</strong> Reunión de Red y Discipulado.<br/>
-        • <strong>Domingos (10:00 AM):</strong> Gran Servicio de Celebración Familiar.<br/>
-        • <em>Nota: Las jornadas de Evangelismo se publican como eventos convocados.</em>
-      </div>
+      <div class="card-title"><span>👑 Pastores Responsables de la Visión</span></div>
+      <div id="list-vision-pastors"></div>
     </div>
 
-    <!-- CARTELERA DE AVISOS Y EVENTOS CONVOCADOS -->
     <div class="card">
-      <div class="card-title"><span>📢 Cartelera de Avisos y Convocatorias</span></div>
-      <div id="notices-list"></div>
-      <div id="notice-admin-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-        <select id="notice-tag">
-          <option value="Convocatoria Especial">Convocatoria Especial</option>
-          <option value="Evangelismo Programado">Evangelismo Programado</option>
-          <option value="Ayuno / Vigilia">Ayuno / Vigilia</option>
-          <option value="Aviso Congregacional">Aviso Congregacional</option>
-        </select>
-        <input type="text" id="notice-title" placeholder="Título del aviso o evento" />
-        <textarea id="notice-body" rows="2" placeholder="Detalles, lugar y hora..."></textarea>
-        <button class="btn btn-sm" onclick="addNotice()">Publicar en Cartelera</button>
-      </div>
+      <div class="card-title"><span>🛡️ Pastores 12 y Territorios Asignados</span></div>
+      <div id="list-p12-pastors"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🌱 Líderes de Célula</span></div>
+      <div id="list-cell-leaders"></div>
     </div>
   </section>
 
@@ -863,27 +834,107 @@
     if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block'; }
   }
 
-  function renderBirthdays() {
-    const month = document.getElementById('bday-month-select').value;
-    const allowedRoles = ['Pastores Principales', 'Pastor de la Visión', 'Pastor 12', 'Líder de Célula'];
-    const filtered = (appState.birthdays || []).filter(b => b.month === month && allowedRoles.includes(b.role));
-    const list = document.getElementById('bday-list');
-    if (!filtered.length) {
-      list.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:6px 0;">No hay cumpleañeros registrados del liderazgo en ${month}.</div>`;
-      return;
+      function registerLeaderProfile() {
+      const role = document.getElementById('lead-role-input').value;
+      const name = (document.getElementById('lead-name-input').value || '').trim();
+      const dob = document.getElementById('lead-dob-input').value;
+      const territory = (document.getElementById('lead-territory-input').value || '').trim();
+      const fileInput = document.getElementById('lead-photo-input');
+
+      if (!name || !dob) {
+        alert('Completa el nombre y la fecha de nacimiento.');
+        return;
+      }
+      if (role === 'Pastor 12' && !['Pastor 12', 'Pastor de la Visión', 'Pastores Principales'].includes(currentRole)) {
+        alert('Solo los Pastores 12, Pastores de la Visión o Pastores Principales pueden registrar Pastores 12.');
+        return;
+      }
+
+      const saveEntry = (photoData) => {
+        appState.leaders = appState.leaders || [];
+        appState.leaders.push({ id: Date.now(), role, name, dob, territory, photo: photoData || '' });
+        document.getElementById('lead-name-input').value = '';
+        document.getElementById('lead-dob-input').value = '';
+        document.getElementById('lead-territory-input').value = '';
+        fileInput.value = '';
+        saveState();
+        renderLeadershipDirectory();
+        renderBirthdays();
+        alert('✅ Registro guardado y vinculado automáticamente a la Cartelera de Cumpleaños.');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 360 / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            saveEntry(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveEntry('');
+      }
     }
-    list.innerHTML = filtered.map(b => `
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f5f9;">
-        <div style="display:flex; align-items:center; gap:9px;">
-          <div class="avatar-circle">${b.day}</div>
-          <div>
-            <div style="font-size:13px; font-weight:800;">${b.name}</div>
-            <div style="font-size:11px; color:var(--primary); font-weight:700;">${b.role} • ${b.detail || ''}</div>
+
+    function renderLeadershipDirectory() {
+      const leaders = appState.leaders || [];
+      const renderGroup = (targetId, filterRole) => {
+        const box = document.getElementById(targetId);
+        if (!box) return;
+        const items = leaders.filter(l => l.role === filterRole);
+        if (!items.length) {
+          box.innerHTML = '<div style="font-size:12px; color:#64748b;">Aún no hay registros cargados en esta categoría.</div>';
+          return;
+        }
+        box.innerHTML = items.map(l => `
+          <div style="display:flex; align-items:center; gap:10px; padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
+            ${l.photo ? `<img src="${l.photo}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;" />` : `<div style="width:52px; height:52px; border-radius:50%; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-weight:900;">👤</div>`}
+            <div style="flex:1; font-size:12.5px;">
+              <strong>${l.name}</strong><br/>
+              ${l.territory ? `<span style="color:#0284c7; font-weight:700;">📍 ${l.territory}</span><br/>` : ''}
+              <span style="color:#64748b; font-size:11px;">🎂 Nac: ${l.dob}</span>
+            </div>
           </div>
-        </div>
-        <button class="btn btn-sm btn-success" onclick="copyFelicitacion('${b.name.replace(/'/g, "")}')">📲 Felicitar</button>
-      </div>
-    `).join('');
+        `).join('');
+      };
+      renderGroup('list-vision-pastors', 'Pastor de la Visión');
+      renderGroup('list-p12-pastors', 'Pastor 12');
+      renderGroup('list-cell-leaders', 'Líder de Célula');
+    }
+
+    function renderBirthdays() {
+      renderLeadershipDirectory();
+      const sel = document.getElementById('bday-month-select');
+      const list = document.getElementById('bday-list');
+      if (!sel || !list) return;
+      const month = sel.value;
+      const leaders = appState.leaders || [];
+      const matches = leaders.filter(l => l.dob && l.dob.split('-')[1] === month)
+        .sort((a, b) => parseInt(a.dob.split('-')[2], 10) - parseInt(b.dob.split('-')[2], 10));
+
+      if (!matches.length) {
+        list.innerHTML = '<div style="font-size:12px; color:#64748b;">No hay cumpleaños de liderazgo registrados para este mes.</div>';
+        return;
+      }
+      list.innerHTML = matches.map(l => {
+        const day = l.dob.split('-')[2];
+        return `
+          <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #f1f5f9;">
+            <div class="avatar-circle">${day}</div>
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#0f172a;">${l.name}</div>
+              <div style="font-size:11px; color:#0284c7;">${l.role}${l.territory ? ' • ' + l.territory : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
   }
 
   function addBirthday() {
