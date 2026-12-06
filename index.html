@@ -395,68 +395,193 @@
     </div>
   </section>
 
-  <!-- VIEW: SERVICIO Y TREN MINISTERIAL -->
-  <section id="view-servicio" class="view-section">
-    <div class="card">
-      <div class="card-title"><span>🤝 Servicio y Tren Ministerial</span><span class="badge">Cuadrante</span></div>
-      <div class="editable-text" data-key="trenText" style="font-size:12.5px; line-height:1.55;">
-        • <strong>Alineación Dominical (9:15 AM):</strong> Oración de cobertura con todo el Tren Ministerial antes del culto.<br/>
-        • <strong>Ujieres y Protocolo:</strong> Equipo A (Recepción, orden y atención de visitantes).<br/>
-        • <strong>Alabanza y Multimedia:</strong> Ensayo general Viernes 5:00 PM.
-      </div>
+    <!-- 1. MATUTINO SEMANAL (TODO PÚBLICO) -->
+  <section id="view-oracion" class="view-section">
+    <div class="card" style="background:linear-gradient(135deg,#0b3b60,#0284c7); color:#fff;">
+      <div style="font-size:11px; opacity:0.85; text-transform:uppercase; letter-spacing:1px;">Altar de Oración</div>
+      <div style="font-size:19px; font-weight:900; margin:4px 0;">🌅 Matutino Semanal</div>
+      <div style="font-size:13px; margin-bottom:12px;">📅 <strong>Lunes a Viernes • 5:00 a.m. a 6:00 a.m.</strong></div>
+      <a href="https://meet.google.com/ern-rmcu-ufj" target="_blank" style="display:block; text-align:center; background:#fff; color:#0b3b60; font-weight:800; padding:11px; border-radius:12px; text-decoration:none;">🎥 Unirse por Google Meet</a>
     </div>
     <div class="card">
-      <div class="card-title"><span>🙏 Peticiones de Oración y Consejería</span></div>
-      <input type="text" id="prayer-name" placeholder="Tu nombre" />
-      <textarea id="prayer-text" rows="2" placeholder="Escribe tu petición de oración o solicitud de cita pastoral..."></textarea>
-      <button class="btn" onclick="sendPrayer()">Enviar a Intercesión Pastoral</button>
-      <div id="prayer-list" style="margin-top:10px; font-size:12px;"></div>
+      <div class="card-title"><span>🙏 Peticiones para el Matutino</span></div>
+      <input type="text" id="matutino-name" placeholder="Tu nombre y apellido" />
+      <textarea id="matutino-text" rows="3" placeholder="Escribe tu petición de oración para interceder a las 5:00 AM..."></textarea>
+      <button class="btn" onclick="sendMatutinoPrayer()">Enviar Petición al Altar</button>
     </div>
   </section>
 
-  <!-- VIEW: NOSOTROS Y COBERTURA RCA -->
+  <!-- 2. SERVICIOS (TODO PÚBLICO - CENTRALIZA EVENTOS, HORARIOS, CUMPLEAÑOS Y AVISOS) -->
+  <section id="view-servicio" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>⛪ Nuestros Servicios y Horarios Fijos</span></div>
+      <div class="editable-text" data-key="horariosText" style="font-size:13px; line-height:1.6;">
+        • <strong>Servicio de Celebración Dominical:</strong> Domingos 10:00 a.m.<br/>
+        • <strong>Servicio de Oración Congregacional:</strong> Martes 6:30 p.m.<br/>
+        • <strong>Reunión de Redes y Formación:</strong> Viernes 6:30 p.m.<br/>
+        • <strong>Matutino Semanal (Google Meet):</strong> Lunes a Viernes 5:00 a.m. – 6:00 a.m.
+      </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title">
+        <span>🎂 Cartelera de Cumpleañeros del Mes</span>
+        <select id="bday-month-select" onchange="renderBirthdays()" style="width:auto; padding:4px 8px; font-size:12px; margin:0;">
+          <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+          <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+          <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+      <div style="font-size:11px; color:#64748b; margin-bottom:8px;">Alimentado automáticamente desde el registro oficial de liderazgo.</div>
+      <div id="bday-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📢 Cartelera de Avisos, Eventos y Convocatorias</span></div>
+      <div id="notices-list"></div>
+      <div id="notice-admin-box" style="display:none; margin-top:10px; border-top:1px dashed #cbd5e1; padding-top:10px;">
+        <select id="notice-tag">
+          <option value="Evento Especial">Evento Especial</option>
+          <option value="Convocatoria">Convocatoria</option>
+          <option value="Aviso Congregacional">Aviso Congregacional</option>
+        </select>
+        <input type="text" id="notice-title" placeholder="Título del evento o convocatoria" />
+        <textarea id="notice-body" rows="2" placeholder="Fecha, lugar y detalles..."></textarea>
+        <button class="btn btn-sm" onclick="addNotice()">+ Publicar en Cartelera</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🤝 Petición de Oración y Consejería Pastoral</span></div>
+      <input type="text" id="prayer-name" placeholder="Tu nombre y apellido" />
+      <input type="tel" id="prayer-phone" placeholder="Teléfono / WhatsApp (opcional para consejería)" />
+      <textarea id="prayer-text" rows="2" placeholder="Describe tu petición de oración o solicitud de consejería..."></textarea>
+      <button class="btn" onclick="sendPrayer()">Enviar Solicitud</button>
+      <div id="prayer-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- 3. JESÚS NOS ENVÍA (TODO PÚBLICO) -->
+  <section id="view-horarios" class="view-section">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:34px;">🌍✝️</div>
+      <h3 style="margin:4px 0; color:#0b3b60; font-size:19px;">Jesús Nos Envía</h3>
+      <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank" style="display:inline-block; background:#0f172a; color:#fff; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; text-decoration:none; margin-top:4px;">🎵 TikTok: @jesus.nos.envia</a>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔥 Misión Evangelística y Obras Sociales</span></div>
+      <div class="editable-text" data-key="jesusEnviaText" style="font-size:13px; line-height:1.6;">
+        <p style="margin-top:0;"><strong>Misión Evangelística:</strong> Llevamos el mensaje transformador de Jesucristo a cada rincón de Puerto Píritu y comunidades vecinas, restaurando familias y sembrando esperanza.</p>
+        <p style="margin-bottom:0;"><strong>Obras Sociales:</strong> Jornadas de atención integral, entrega de alimentos, ropa, kits de higiene y apoyo comunitario solidario.</p>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">🎬 Video de Referencia de Nuestras Jornadas</div>
+        <div style="background:#0f172a; color:#fff; border-radius:12px; padding:16px; text-align:center; font-size:12px;">
+          <div style="margin-bottom:8px;">Mira nuestras jornadas misioneras en vivo en TikTok</div>
+          <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank" class="btn btn-sm" style="display:inline-block; width:auto; text-decoration:none;">▶ Ver Video en @jesus.nos.envia</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🙋 Registro de Voluntariado (Próxima Jornada)</span></div>
+      <input type="text" id="vol-name" placeholder="Nombre y apellido *" />
+      <select id="vol-area">
+        <option value="">Selecciona el área a la que te gustaría pertenecer *</option>
+        <option value="Evangelismo y Predicación">Evangelismo y Predicación</option>
+        <option value="Obra Social y Alimentos">Obra Social y Alimentos</option>
+        <option value="Salud y Primeros Auxilios">Salud y Primeros Auxilios</option>
+        <option value="Niños y Recreación">Niños y Recreación</option>
+        <option value="Logística y Transporte">Logística y Transporte</option>
+        <option value="Medios y Fotografía">Medios y Fotografía</option>
+      </select>
+
+      <label style="font-size:12px; font-weight:700; display:block; margin:6px 0 4px;">¿Posee sus materiales y equipos de trabajo?</label>
+      <select id="vol-has-equip" onchange="document.getElementById('vol-equip-detail').style.display = this.value ? 'block' : 'none'">
+        <option value="">Selecciona Sí o No *</option>
+        <option value="Sí">Sí poseo materiales/equipos</option>
+        <option value="No">No poseo (requiero apoyo)</option>
+      </select>
+      <input type="text" id="vol-equip-detail" style="display:none;" placeholder="Indica cuáles materiales tienes o cuáles necesitas..." />
+
+      <label style="font-size:12px; font-weight:700; display:block; margin:6px 0 4px;">¿Pertenece a alguna iglesia?</label>
+      <select id="vol-has-church" onchange="document.getElementById('vol-church-box').style.display = this.value === 'Sí' ? 'block' : 'none'">
+        <option value="">Selecciona Sí o No *</option>
+        <option value="Sí">Sí pertenezco a una iglesia</option>
+        <option value="No">No pertenezco actualmente</option>
+      </select>
+      <div id="vol-church-box" style="display:none;">
+        <input type="text" id="vol-church-name" placeholder="¿Cuál iglesia?" />
+        <input type="text" id="vol-pastor-name" placeholder="Nombre de su Pastor" />
+      </div>
+
+      <button class="btn btn-success" onclick="sendVolunteer()">Registrarme como Voluntario</button>
+    </div>
+  </section>
+
+  <!-- 4. NOSOTROS (TODO PÚBLICO) -->
   <section id="view-nosotros" class="view-section">
     <div class="card">
-      <div class="card-title"><span>🕊️ Nuestra Visión y Misión</span></div>
-      <div class="editable-text" data-key="visionMisionText" style="font-size:12.5px; line-height:1.55;">
-        <strong>Visión:</strong> Ser una iglesia que manifiesta el Reino de Dios en la tierra, formando discípulos de Cristo bajo la visión celular, restaurando familias y llevando fragmentos del cielo a cada hogar.<br/><br/>
-        <strong>Misión:</strong> Ganar almas para Cristo, consolidarlas en la fe, discipularlas en la Palabra y enviarlas a servir con excelencia.
+      <div class="card-title"><span>🕊️ Identidad Institucional</span></div>
+      <div class="editable-text" data-key="visionMisionText" style="font-size:13px; line-height:1.6;">
+        <p style="margin-top:0;"><strong>Visión:</strong> Ser una iglesia cristocéntrica que transforma familias y comunidades en Puerto Píritu y las naciones mediante el poder del Evangelio.</p>
+        <p><strong>Misión:</strong> Ganar almas para Cristo, consolidar su fe, discipularlas en la Palabra y enviarlas a servir con excelencia.</p>
+        <p style="margin-bottom:0;"><strong>Visión General:</strong> Crecer de manera saludable a través de células familiares y redes ministeriales bajo principios bíblicos sólidos.</p>
       </div>
     </div>
 
-    <!-- PASTORES PRINCIPALES -->
     <div class="card">
       <div class="card-title">
-        <span>👨‍👩‍👧‍👦 Nuestros Pastores Principales</span>
-        <span class="badge badge-green">PASTORES COMISIONADOS RCA</span>
+        <span>👫 Nuestros Pastores Principales</span>
+        <span class="badge badge-green">PASTORES</span>
       </div>
       <img id="img-pastores" class="photo-frame" style="display:none;" alt="Pastores Principales" />
-      <div style="margin-bottom:8px;">
-        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Cargar / Cambiar Foto Pastores Principales
-          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'photoPastores')" />
-        </label>
-      </div>
-      <div class="editable-text" data-key="pastoresBio" style="font-size:12.5px; line-height:1.55;">
+      <div class="editable-text" data-key="pastoresText" style="font-size:13px; line-height:1.5;">
         <strong>Pastores Driannys J. Fariñas R. y Estela de Fariñas</strong><br/>
-        Pastores Principales de la Iglesia Fragmentos del Cielo en Puerto Píritu (desde 2018) y Pastores Comisionados certificados por la Iglesia Reformada de América (RCA). Junto a su hogar conformado por sus 3 hijos, desarrollan una trayectoria ministerial conjunta desde 2006 enfocada en la familia, la enseñanza bíblica, la consejería pastoral y la multiplicación celular.
+        Pastores Principales de la Iglesia Fragmentos del Cielo.
       </div>
     </div>
 
-    <!-- COBERTURA APOSTÓLICA -->
     <div class="card">
       <div class="card-title">
-        <span>🛡️ Nuestra Cobertura Apostólica</span>
+        <span>🛡️ Nuestra Cobertura</span>
         <span class="badge">MIROV</span>
       </div>
-      <img id="img-cobertura" class="photo-frame" style="display:none;" alt="Cobertura Apostólica" />
-      <div style="margin-bottom:8px;">
-        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Cargar / Cambiar Foto Cobertura
-          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'photoCobertura')" />
-        </label>
-      </div>
-      <div class="editable-text" data-key="coberturaBio" style="font-size:12.5px; line-height:1.55;">
+      <img id="img-cobertura" class="photo-frame" style="display:none;" alt="Nuestra Cobertura" />
+      <div class="editable-text" data-key="coberturaText" style="font-size:13px; line-height:1.5;">
         <strong>Apóstoles Fernando y Mildian Fuentes</strong><br/>
-        Cobertura espiritual y apostólica a través del Ministerio de Restauración Obra de Vida (MIROV), acompañando el crecimiento ministerial de nuestra congregación en el estado Anzoátegui.
+        Cobertura espiritual y apostólica a través de MIROV.
+      </div>
+    </div>
+
+    <div class="card" style="background:#f8fafc; border-left:4px solid #0284c7; text-align:center;">
+      <div style="font-size:12.5px; font-weight:800; color:#0f172a;">
+        🏛️ Iglesia Bajo el cuidado de la Asamblea Intermedia de la IGLESIA REFORMADA DE AMÉRICA (RCA)
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONTÁCTANOS (TODO PÚBLICO) -->
+  <section id="view-nombramientos" class="view-section">
+    <div class="card">
+      <div class="card-title"><span>📩 Contáctanos</span></div>
+      <input type="text" id="contact-name" placeholder="Nombre y apellido *" />
+      <input type="email" id="contact-email" placeholder="Correo electrónico del remitente *" />
+      <input type="tel" id="contact-phone" placeholder="Teléfono / WhatsApp del remitente *" />
+      <textarea id="contact-msg" rows="3" placeholder="Escribe tu mensaje aquí... *"></textarea>
+      <button class="btn" onclick="sendContactMsg()">Enviar Mensaje</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🌐 Nuestros Canales Oficiales</span></div>
+      <div style="font-size:13px; line-height:1.9;">
+        <div>📘 <strong>Facebook:</strong> <a href="https://www.facebook.com" target="_blank">fragmentosdelcielo</a></div>
+        <div>📱 <strong>WhatsApp:</strong> <a href="https://wa.me/584226008986" target="_blank">+58 422-600.8986</a></div>
+        <div>✉️ <strong>Mail:</strong> <a href="mailto:fragmentosdecielooficial@gmail.com">fragmentosdecielooficial@gmail.com</a></div>
+        <div>🎵 <strong>TikTok:</strong> <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank">@jesus.nos.envia</a></div>
+        <div>📲 <strong>App:</strong> fragmentos_del_cielo</div>
       </div>
     </div>
   </section>
@@ -899,6 +1024,62 @@
     saveState();
     renderLists();
   }
+      function sendMatutinoPrayer() {
+      const name = (document.getElementById('matutino-name').value || 'Anónimo').trim();
+      const text = (document.getElementById('matutino-text').value || '').trim();
+      if (!text) { alert('Escribe tu petición de oración.'); return; }
+      appState.prayers = appState.prayers || [];
+      appState.prayers.unshift(`[Matutino 5AM] ${name}: ${text}`);
+      document.getElementById('matutino-text').value = '';
+      saveState();
+      renderLists();
+      alert('🌅 Petición enviada al Altar Matutino 5:00 AM.');
+    }
+
+    function sendVolunteer() {
+      const name = (document.getElementById('vol-name').value || '').trim();
+      const area = document.getElementById('vol-area').value;
+      const hasEquip = document.getElementById('vol-has-equip').value;
+      const equipDetail = (document.getElementById('vol-equip-detail').value || '').trim();
+      const hasChurch = document.getElementById('vol-has-church').value;
+      const churchName = (document.getElementById('vol-church-name').value || '').trim();
+      const pastorName = (document.getElementById('vol-pastor-name').value || '').trim();
+      if (!name || !area || !hasEquip || !hasChurch) {
+        alert('Por favor completa todos los campos obligatorios (*).');
+        return;
+      }
+      appState.volunteers = appState.volunteers || [];
+      appState.volunteers.unshift({
+        id: Date.now(), name, area, hasEquip, equipDetail, hasChurch, churchName, pastorName,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      document.getElementById('vol-name').value = '';
+      document.getElementById('vol-equip-detail').value = '';
+      saveState();
+      alert('✅ ¡Gracias! Tu registro de voluntariado para Jesús Nos Envía fue enviado.');
+    }
+
+    function sendContactMsg() {
+      const name = (document.getElementById('contact-name').value || '').trim();
+      const email = (document.getElementById('contact-email').value || '').trim();
+      const phone = (document.getElementById('contact-phone').value || '').trim();
+      const msg = (document.getElementById('contact-msg').value || '').trim();
+      if (!name || !email || !phone || !msg) {
+        alert('Completa nombre, correo, teléfono y mensaje.');
+        return;
+      }
+      appState.contacts = appState.contacts || [];
+      appState.contacts.unshift({
+        id: Date.now(), name, email, phone, msg,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      document.getElementById('contact-name').value = '';
+      document.getElementById('contact-email').value = '';
+      document.getElementById('contact-phone').value = '';
+      document.getElementById('contact-msg').value = '';
+      saveState();
+      alert('📩 Mensaje enviado correctamente. Pronto nos comunicaremos contigo.');
+    }
 
   function sendPrayer() {
     const name = document.getElementById('prayer-name').value.trim() || 'Anónimo';
