@@ -692,8 +692,7 @@
       if (!editMode) saveState();
     }
 
-    editMode = !editMode;
-    
+    function uploadImage(event, stateKey) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
