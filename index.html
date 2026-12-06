@@ -476,12 +476,21 @@
     </div>
   </section>
 
-  <!-- 3. JESÚS NOS ENVÍA (TODO PÚBLICO) -->
+    <!-- 3. JESÚS NOS ENVÍA (TODO PÚBLICO) -->
   <section id="view-horarios" class="view-section">
     <div class="card" style="text-align:center;">
-      <div style="font-size:34px;">🌍✝️</div>
-      <h3 style="margin:4px 0; color:#0b3b60; font-size:19px;">Jesús Nos Envía</h3>
-      <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank" style="display:inline-block; background:#0f172a; color:#fff; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; text-decoration:none; margin-top:4px;">🎵 TikTok: @jesus.nos.envia</a>
+      <div id="jesus-envia-logo-box" style="width:96px; height:96px; margin:0 auto 8px; border-radius:50%; overflow:hidden; background:#6d1329; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.18);">
+        <span style="font-size:38px;">✝️</span>
+      </div>
+      <div id="edit-jesus-logo-bar" style="display:none; margin-bottom:8px;">
+        <label class="btn btn-sm btn-outline" style="width:auto; display:inline-block; cursor:pointer;">
+          📷 Subir Logo Jesús Nos Envía
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'logoJesusEnvia')" />
+        </label>
+      </div>
+      <h3 style="margin:4px 0; color:#6d1329; font-size:19px; font-weight:900;">Jesús Nos Envía</h3>
+      <div style="font-size:11.5px; color:#64748b; font-weight:700; margin-bottom:6px;">Juan 20:21</div>
+      <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank" style="display:inline-block; background:#0f172a; color:#fff; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; text-decoration:none;">🎵 TikTok: @jesus.nos.envia</a>
     </div>
 
     <div class="card">
@@ -789,11 +798,14 @@
       goView('home');
     }
 
-    function renderHomeGrid() {
+        function renderHomeGrid() {
+      const jesusIcon = appState.logoJesusEnvia
+        ? `<img src="${appState.logoJesusEnvia}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />`
+        : '✝️';
       const allModules = [
         { id: 'oracion', icon: '🌅', label: 'Matutino Semanal' },
         { id: 'servicio', icon: '⛪', label: 'Servicios' },
-        { id: 'horarios', icon: '🌍', label: 'Jesús Nos Envía' },
+        { id: 'horarios', icon: jesusIcon, label: 'Jesús Nos Envía' },
         { id: 'nosotros', icon: '🕊️', label: 'Nosotros' },
         { id: 'nombramientos', icon: '📩', label: 'Contáctanos' },
         { id: 'cartelera', icon: '👥', label: 'Pastores de la Visión' },
@@ -803,12 +815,13 @@
       ];
 
       const visibleModules = allModules.filter(m => canAccessView(m.id));
-      const grid = document.getElementById('home-grid-menu');
+      const grid = document.getElementById('home-grid');
+      if (!grid) return;
       grid.innerHTML = '';
       visibleModules.forEach(item => {
         const btn = document.createElement('button');
         btn.className = 'circle-item';
-        btn.innerHTML = `<div class="circle-icon">${item.icon}</div><span>${item.label}</span>`;
+        btn.innerHTML = `<div class="circle-icon" style="overflow:hidden;">${item.icon}</div><span>${item.label}</span>`;
         btn.onclick = () => goView(item.id);
         grid.appendChild(btn);
       });
@@ -823,22 +836,28 @@
       const topBtn = document.getElementById('top-edit-btn');
       const drawerBtn = document.getElementById('drawer-edit-btn');
       if (topBtn) topBtn.textContent = editMode ? '💾 Guardar' : '✏️ Editar';
-      if (drawerBtn) drawerBtn.textContent = editMode ? '💾 Guardar Cambios' : '✏️ Modo Edición';
-      const logoBar = document.getElementById('edit-logo-bar');
-      const bdayBox = document.getElementById('bday-admin-box');
-      const noticeBox = document.getElementById('notice-admin-box');
-      if (logoBar) logoBar.style.display = editMode ? 'block' : 'none';
-      if (bdayBox) bdayBox.style.display = editMode ? 'block' : 'none';
-      if (noticeBox) noticeBox.style.display = editMode ? 'block' : 'none';
+      if (drawerBtn) drawerBtn.textContent = editMode ? '💾 Guardar Cambios' : '✏️ Activar Edición';
 
+      ['edit-logo-bar', 'edit-jesus-logo-bar', 'bday-admin-box', 'notice-admin-box'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = editMode ? 'block' : 'none';
+      });
+
+      appState.texts = appState.texts || {};
       document.querySelectorAll('.editable-text').forEach(el => {
         el.contentEditable = editMode ? 'true' : 'false';
+        el.style.outline = editMode ? '2px dashed #0284c7' : 'none';
+        el.style.padding = editMode ? '6px' : '';
         if (!editMode) {
           const k = el.getAttribute('data-key');
           if (k) appState.texts[k] = el.innerHTML;
         }
       });
-      if (!editMode) saveState();
+      if (!editMode) {
+        saveState();
+        renderAll();
+        alert('✅ Cambios guardados en vivo.');
+      }
     }
 
     function uploadImage(event, stateKey) {
@@ -861,9 +880,28 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  }
+      function deleteItem(collection, id) {
+      if (currentRole !== 'Pastores Principales') {
+        alert('Solo los Pastores Principales pueden eliminar registros.');
+        return;
+      }
+      if (!confirm('¿Seguro que deseas eliminar este registro?')) return;
+      appState[collection] = (appState[collection] || []).filter(item => item.id !== id);
+      saveState();
+      renderAll();
+    }
 
-  function renderLogosAndPhotos() {
+    function approveProposedLeader(id) {
+      if (currentRole !== 'Pastores Principales') return;
+      const item = (appState.leaders || []).find(l => l.id === id);
+      if (item) {
+        item.status = 'Aprobado';
+        saveState();
+        renderAll();
+        alert(`✅ ${item.name} ha sido aprobado como ${item.role}.`);
+      }
+  }
+      
     const logoHtml = appState.customLogo
       ? `<img src="${appState.customLogo}" style="width:100%; height:100%; object-fit:contain;" />`
       : DEFAULT_SVG_LOGO;
@@ -874,7 +912,11 @@
     const pImg = document.getElementById('img-pastores');
     if (appState.photoPastores) { pImg.src = appState.photoPastores; pImg.style.display = 'block'; }
     const cImg = document.getElementById('img-cobertura');
-    if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block'; }
+    if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block';       const jBox = document.getElementById('jesus-envia-logo-box');
+      if (jBox && appState.logoJesusEnvia) {
+        jBox.innerHTML = `<img src="${appState.logoJesusEnvia}" style="width:100%; height:100%; object-fit:cover;" />`;
+      }
+      renderHomeGrid();
   }
 
       function registerLeaderProfile() {
@@ -895,16 +937,52 @@
 
       const saveEntry = (photoData) => {
         appState.leaders = appState.leaders || [];
-        appState.leaders.push({ id: Date.now(), role, name, dob, territory, photo: photoData || '' });
+                const status = currentRole === 'Pastores Principales' ? 'Aprobado' : 'Pendiente';
+        appState.leaders.push({ id: Date.now(), role, name, dob, territory, photo: photoData || '', status });
         document.getElementById('lead-name-input').value = '';
         document.getElementById('lead-dob-input').value = '';
         document.getElementById('lead-territory-input').value = '';
         fileInput.value = '';
         saveState();
-        renderLeadershipDirectory();
-        renderBirthdays();
-        alert('✅ Registro guardado y vinculado automáticamente a la Cartelera de Cumpleaños.');
+            function renderLeadershipDirectory() {
+      const leaders = appState.leaders || [];
+      const isPrincipal = currentRole === 'Pastores Principales';
+      const renderGroup = (targetId, filterRole) => {
+        const box = document.getElementById(targetId);
+        if (!box) return;
+        const items = leaders.filter(l => l.role === filterRole);
+        if (!items.length) {
+          box.innerHTML = '<div style="font-size:12px; color:#64748b;">Aún no hay registros cargados en esta categoría.</div>';
+          return;
+        }
+        box.innerHTML = items.map(l => {
+          const isPending = l.status === 'Pendiente';
+          const badge = isPending
+            ? '<span style="background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">⏳ Propuesto</span>'
+            : '<span style="background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">✅ Aprobado</span>';
+          const adminBtns = isPrincipal ? `
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              ${isPending ? `<button class="btn btn-sm btn-success" style="padding:4px 7px; font-size:11px;" onclick="approveProposedLeader(${l.id})">✅</button>` : ''}
+              <button class="btn btn-sm" style="background:#dc2626; padding:4px 7px; font-size:11px;" onclick="deleteItem('leaders', ${l.id})">🗑️</button>
+            </div>
+          ` : '';
+          return `
+            <div style="display:flex; align-items:center; gap:10px; padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
+              ${l.photo ? `<img src="${l.photo}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;" />` : `<div style="width:52px; height:52px; border-radius:50%; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-weight:900;">👤</div>`}
+              <div style="flex:1; font-size:12.5px;">
+                <strong>${l.name}</strong> ${badge}<br/>
+                ${l.territory ? `<span style="color:#0284c7; font-weight:700;">📍 ${l.territory}</span><br/>` : ''}
+                <span style="color:#64748b; font-size:11px;">🎂 Nac: ${l.dob}</span>
+              </div>
+              ${adminBtns}
+            </div>
+          `;
+        }).join('');
       };
+      renderGroup('list-vision-pastors', 'Pastor de la Visión');
+      renderGroup('list-p12-pastors', 'Pastor 12');
+      renderGroup('list-cell-leaders', 'Líder de Célula');
+    }
 
       if (fileInput.files && fileInput.files[0]) {
         const reader = new FileReader();
@@ -1439,7 +1517,7 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContenktLoaded', () => {
       const cached = localStorage.getItem('fc_live_backup');
       if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e) {} }
       currentRole = 'Público General';
