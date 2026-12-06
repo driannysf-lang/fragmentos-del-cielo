@@ -912,7 +912,8 @@
     const pImg = document.getElementById('img-pastores');
     if (appState.photoPastores) { pImg.src = appState.photoPastores; pImg.style.display = 'block'; }
     const cImg = document.getElementById('img-cobertura');
-    if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block';       const jBox = document.getElementById('jesus-envia-logo-box');
+    if (appState.photoCobertura) { cImg.src = appState.photoCobertura; cImg.style.display = 'block';       
+    const jBox = document.getElementById('jesus-envia-logo-box');
       if (jBox && appState.logoJesusEnvia) {
         jBox.innerHTML = `<img src="${appState.logoJesusEnvia}" style="width:100%; height:100%; object-fit:cover;" />`;
       }
@@ -943,8 +944,33 @@
         document.getElementById('lead-dob-input').value = '';
         document.getElementById('lead-territory-input').value = '';
         fileInput.value = '';
-        saveState();
-            function renderLeadershipDirectory() {
+                saveState();
+        renderLeadershipDirectory();
+        renderBirthdays();
+        alert('✅ Registro guardado y vinculado automáticamente a la cartelera de cumpleaños.');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 360 / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            saveEntry(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveEntry('');
+      }
+    }
+
+    function renderLeadershipDirectory() {
       const leaders = appState.leaders || [];
       const isPrincipal = currentRole === 'Pastores Principales';
       const renderGroup = (targetId, filterRole) => {
@@ -982,26 +1008,6 @@
       renderGroup('list-vision-pastors', 'Pastor de la Visión');
       renderGroup('list-p12-pastors', 'Pastor 12');
       renderGroup('list-cell-leaders', 'Líder de Célula');
-    }
-
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, 360 / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            saveEntry(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        saveEntry('');
-      }
     }
 
     function renderLeadershipDirectory() {
