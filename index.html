@@ -1497,7 +1497,7 @@
       });
     }
 
-    window.addEventListener('DOMContenktLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
       const cached = localStorage.getItem('fc_live_backup');
       if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e) {} }
       currentRole = 'Público General';
