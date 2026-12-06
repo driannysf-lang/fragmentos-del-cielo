@@ -622,6 +622,16 @@
       const drawerEdit = document.getElementById('drawer-edit-btn');
       if (topEdit) topEdit.style.display = isPrincipal ? 'inline-flex' : 'none';
       if (drawerEdit) drawerEdit.style.display = isPrincipal ? 'flex' : 'none';
+            let userMgrBtn = document.getElementById('btn-manage-users');
+      if (!userMgrBtn && btnLogout) {
+        userMgrBtn = document.createElement('button');
+        userMgrBtn.id = 'btn-manage-users';
+        userMgrBtn.textContent = '👥 Usuarios';
+        userMgrBtn.onclick = openUserManager;
+        userMgrBtn.style.cssText = 'background:#0f172a; color:#fff; border:none; border-radius:20px; padding:5px 10px; font-weight:700; font-size:11.5px; cursor:pointer;';
+        btnLogout.parentNode.insertBefore(userMgrBtn, btnLogout);
+      }
+      if (userMgrBtn) userMgrBtn.style.display = isPrincipal ? 'inline-block' : 'none';
 
       if (!isPrincipal && editMode) {
         editMode = false;
@@ -907,43 +917,137 @@
     document.getElementById('prayer-list').innerHTML = (appState.prayers || []).map(p => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">🙏 ${p}</div>`).join('');
   }
 
-  function openLoginModal() { toggleDrawer(false); document.getElementById('login-modal').classList.add('open'); }
-  function closeLoginModal() { document.getElementById('login-modal').classList.remove('open'); }
-  function verifyLogin() {
-    const role = document.getElementById('login-role').value;
-    const pass = document.getElementById('login-pass').value;
-    if (pass === '1234' || pass === 'fragmentos2026') {
-      setRole(role);
-      closeLoginModal();
-      alert('✅ Bienvenido, sesión iniciada como ' + role);
-    } else {
-      alert('Clave incorrecta (En fase piloto usa: 1234)');
+      function getAuthUsers() {
+      if (!appState.users || !appState.users.length) {
+        appState.users = [
+          { id: 1, name: 'Pastores Driannys y Estela', username: 'pastor.principal', pass: 'FC2026*', role: 'Pastores Principales' }
+        ];
+      }
+      return appState.users;
     }
-  }
 
-  function renderAll() {
-    renderLogosAndPhotos();
-    renderHomeGrid();
-    renderBirthdays();
-    renderNotices();
-    renderCharts();
-    renderDisciples();
-    renderLists();
-    document.querySelectorAll('.editable-text').forEach(el => {
-      const k = el.getAttribute('data-key');
-      if (k && appState.texts && appState.texts[k]) el.innerHTML = appState.texts[k];
+    function openLoginModal() {
+      toggleDrawer(false);
+      let modal = document.getElementById('login-modal');
+      if (!modal) return;
+      modal.innerHTML = `
+        <div style="background:#fff; border-radius:18px; padding:20px; width:90%; max-width:360px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+          <h3 style="margin:0 0 6px; color:#0f172a; font-size:18px;">🔐 Acceso Ministerial</h3>
+          <p style="margin:0 0 14px; font-size:12px; color:#475569;">Ingresa el usuario y contraseña asignados por los Pastores Principales.</p>
+          <label style="font-size:12px; font-weight:700; color:#334155;">Usuario</label>
+          <input id="login-user" type="text" placeholder="Ej: pastor.principal" style="width:100%; padding:10px; margin:4px 0 12px; border:1px solid #cbd5e1; border-radius:10px; box-sizing:border-box;" />
+          <label style="font-size:12px; font-weight:700; color:#334155;">Contraseña</label>
+          <input id="login-pass" type="password" placeholder="••••••••" style="width:100%; padding:10px; margin:4px 0 16px; border:1px solid #cbd5e1; border-radius:10px; box-sizing:border-box;" />
+          <div style="display:flex; gap:8px;">
+            <button onclick="closeLoginModal()" style="flex:1; padding:10px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:10px; font-weight:700;">Cancelar</button>
+            <button onclick="verifyLogin()" style="flex:1; padding:10px; border:none; background:#0284c7; color:#fff; border-radius:10px; font-weight:700;">Entrar</button>
+          </div>
+        </div>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('login-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function verifyLogin() {
+      const u = (document.getElementById('login-user').value || '').trim().toLowerCase();
+      const p = (document.getElementById('login-pass').value || '').trim();
+      const found = getAuthUsers().find(x => x.username.toLowerCase() === u && x.pass === p);
+      if (found) {
+        setRole(found.role);
+        closeLoginModal();
+        alert(`✅ Bienvenido, ${found.name} (${found.role})`);
+      } else {
+        alert('❌ Usuario o contraseña incorrectos.');
+      }
+    }
+
+    function openUserManager() {
+      if (currentRole !== 'Pastores Principales') return;
+      let modal = document.getElementById('login-modal');
+      if (!modal) return;
+      const listHtml = getAuthUsers().map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
+          <div>
+            <strong>${u.name}</strong><br/>
+            <span style="color:#0284c7;">@${u.username}</span> • <em>${u.role}</em><br/>
+            <span style="color:#64748b;">Clave: <code>${u.pass}</code></span>
+          </div>
+          ${u.id !== 1 ? `<button onclick="deleteAuthUser(${u.id})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:5px 8px; font-weight:700;">Borrar</button>` : '<span style="font-size:10px; color:#0284c7; font-weight:700;">Maestra</span>'}
+        </div>
+      `).join('');
+
+      modal.innerHTML = `
+        <div style="background:#fff; border-radius:18px; padding:18px; width:92%; max-width:400px; max-height:85vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+          <h3 style="margin:0 0 10px; color:#0f172a; font-size:17px;">👥 Gestión de Usuarios y Claves</h3>
+          <input id="new-u-name" type="text" placeholder="Nombre completo (Ej: Pastor Iván)" style="width:100%; padding:8px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
+          <select id="new-u-role" style="width:100%; padding:8px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+            <option value="Pastores Principales">Pastores Principales</option>
+            <option value="Pastor de la Visión">Pastor Responsable de la Visión</option>
+            <option value="Pastor 12">Pastor 12</option>
+            <option value="Líder de Célula">Líder de Célula</option>
+          </select>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="new-u-user" type="text" placeholder="Usuario (ej: p12.ivan)" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px;" />
+            <input id="new-u-pass" type="text" placeholder="Contraseña" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px;" />
+          </div>
+          <button onclick="addAuthUser()" style="width:100%; padding:9px; background:#0284c7; color:#fff; border:none; border-radius:8px; font-weight:700; margin-bottom:14px;">+ Asignar Usuario y Clave</button>
+          <div style="margin-bottom:12px;">${listHtml}</div>
+          <button onclick="closeLoginModal()" style="width:100%; padding:9px; background:#e2e8f0; color:#0f172a; border:none; border-radius:8px; font-weight:700;">Cerrar</button>
+        </div>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function addAuthUser() {
+      const name = document.getElementById('new-u-name').value.trim();
+      const role = document.getElementById('new-u-role').value;
+      const username = document.getElementById('new-u-user').value.trim().toLowerCase();
+      const pass = document.getElementById('new-u-pass').value.trim();
+      if (!name || !username || !pass) {
+        alert('Completa nombre, usuario y contraseña.');
+        return;
+      }
+      const users = getAuthUsers();
+      users.push({ id: Date.now(), name, role, username, pass });
+      appState.users = users;
+      saveState();
+      openUserManager();
+    }
+
+    function deleteAuthUser(id) {
+      appState.users = getAuthUsers().filter(u => u.id !== id);
+      saveState();
+      openUserManager();
+    }
+
+    function renderAll() {
+      renderLogosAndPhotos();
+      syncRoleUI();
+      renderBirthdays();
+      renderNotices();
+      renderCharts();
+      renderDisciples();
+      renderLists();
+      document.querySelectorAll('.editable-text').forEach(el => {
+        const k = el.getAttribute('data-key');
+        if (k && appState.texts && appState.texts[k]) el.innerHTML = appState.texts[k];
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const cached = localStorage.getItem('fc_live_backup');
+      if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e) {} }
+      currentRole = 'Público General';
+      renderAll();
+      initFirebase();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     });
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const cached = localStorage.getItem('fc_live_backup');
-    if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e){} }
-    renderAll();
-    initFirebase();
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  });
 </script>
 </body>
 </html>
