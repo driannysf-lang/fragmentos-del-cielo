@@ -694,9 +694,15 @@
         const badge = document.getElementById('firebase-status');
         badge.textContent = '🟢 En Vivo • Firebase';
         badge.classList.remove('offline');
-        if (snap.exists) {
-          appState = { ...appState, ...snap.data() };
-          renderAll();
+              if (snap.exists) {
+        const cloud = snap.data();
+        appState = {
+          ...appState,
+          ...cloud,
+          logoJesusEnvia: cloud.logoJesusEnvia || appState.logoJesusEnvia,
+          customLogo: cloud.customLogo || appState.customLogo
+        };
+        renderAll();
         } else {
           saveState();
         }
@@ -873,13 +879,13 @@
     reader.onload = function(e) {
       const img = new Image();
       img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const maxW = 520;
+                const canvas = document.createElement('canvas');
+        const maxW = 360;
         const scale = Math.min(1, maxW / img.width);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        appState[stateKey] = canvas.toDataURL('image/jpeg', 0.78);
+        appState[stateKey] = canvas.toDataURL('image/jpeg', 0.72);
         saveState();
         renderAll();
               };
