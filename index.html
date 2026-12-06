@@ -310,24 +310,123 @@
           <div style="font-size:10px; color:var(--muted); font-weight:700;">Consolidadas</div>
         </div>
       </div>
+  <!-- VIEW: CÉLULAS Y REDES (RESTRINGIDA - ALIMENTA ESTADÍSTICAS) -->
+  <section id="view-celulas" class="view-section">
+    <div class="card" style="background:linear-gradient(135deg,#0b3b60,#0d9488); color:#fff;">
+      <div style="font-size:11px; opacity:0.85; text-transform:uppercase; letter-spacing:1px;">Expansión del Reino</div>
+      <div style="font-size:19px; font-weight:900; margin:4px 0;">🕸️ Células y Redes Ministeriales</div>
+      <div style="font-size:12px; opacity:0.9;">Cada célula, miembro (bautizado/no bautizado) y clase de discipulado actualiza automáticamente el tablero de <strong>Estadísticas</strong>.</div>
+    </div>
 
-      <div style="font-size:12px; font-weight:800; color:var(--primary);">Crecimiento Semanal de Asistencia Celular</div>
-      <div class="chart-box" id="chart-asistencia"></div>
+    <!-- VIDEO CORTO Y TABLERO DE METAS -->
+    <div class="card">
+      <div class="card-title"><span>🎯 Visión Celular y Metas del Trimestre</span></div>
+      <div class="editable-text" data-key="metasCelulasText" style="font-size:12.5px; line-height:1.6; background:#f8fafc; padding:10px; border-radius:10px; border-left:4px solid #0d9488;">
+        • <strong>Meta de Multiplicación:</strong> Consolidar cada célula existente y abrir nuevas casas de paz por territorio.<br/>
+        • <strong>Ruta del Creyente:</strong> Ganar → Consolidar → Discipular (Niveles I, II, III y Liderazgo) → Enviar.
+      </div>
+      <div style="margin-top:10px; background:#0f172a; color:#fff; border-radius:10px; padding:12px; text-align:center; font-size:12px;">
+        🎬 <strong>Video Corto:</strong> La Visión de las Casas de Paz y Redes<br/>
+        <a href="https://www.tiktok.com/@jesus.nos.envia" target="_blank" class="btn btn-sm" style="display:inline-block; width:auto; margin-top:6px; text-decoration:none;">▶ Ver Cápsula de Visión</a>
+      </div>
+    </div>
 
-      <div style="font-size:12px; font-weight:800; color:var(--primary); margin-top:12px;">Almas Ganadas por Semana</div>
-      <div class="chart-box" id="chart-almas"></div>
+    <!-- 1. REGISTRO DE NUEVAS CÉLULAS -->
+    <div class="card">
+      <div class="card-title"><span>🏠 Registro de Nueva Célula</span></div>
+      <input type="text" id="cell-sector" placeholder="Sector / Urbanización *" />
+      <input type="text" id="cell-host" placeholder="Familia Anfitriona *" />
+      <input type="text" id="cell-leader" placeholder="Líder de la Célula *" />
+      <input type="text" id="cell-p12" placeholder="Pastor 12 / Red a la que pertenece *" />
+      <button class="btn" onclick="registerNewCell()">+ Registrar Célula</button>
+      <div id="cells-directory-list" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- 2. REPORTE SEMANAL DE CÉLULAS -->
+    <div class="card">
+      <div class="card-title"><span>📋 Reporte Semanal de Célula</span></div>
+      <input type="text" id="rep-celula" placeholder="Nombre o Sector de la Célula *" />
+      <input type="text" id="rep-territorio" placeholder="Pastor 12 / Territorio *" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <input type="number" id="rep-asistencia" placeholder="Asistencia total" />
+        <input type="number" id="rep-almas" placeholder="Almas ganadas" />
+        <input type="number" id="rep-consolidadas" placeholder="Consolidadas" />
+        <input type="number" id="rep-nuevas" placeholder="Visitas nuevas" />
+      </div>
+      <input type="number" id="rep-ofrenda" placeholder="Ofrenda semanal (opcional)" />
+      <button class="btn btn-success" onclick="submitCellReport()">Enviar Reporte Semanal</button>
+    </div>
+
+    <!-- 3. REGISTRO DE NUEVOS MIEMBROS (BAUTIZADOS / NO BAUTIZADOS) -->
+    <div class="card">
+      <div class="card-title"><span>👤 Registro de Nuevos Miembros</span></div>
+      <input type="text" id="mem-name" placeholder="Nombre y Apellido *" />
+      <select id="mem-baptized">
+        <option value="Bautizado">💧 Bautizado</option>
+        <option value="No Bautizado">⏳ No Bautizado</option>
+      </select>
+      <input type="text" id="mem-leader" placeholder="Líder o Célula que lo atiende *" />
+      <button class="btn" onclick="registerMember()">+ Guardar Miembro</button>
+      <div id="members-list" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- 4. REGISTRO DE DISCIPULADO -->
+    <div class="card">
+      <div class="card-title"><span>🎓 Registro de Discipulado</span></div>
+      <input type="text" id="disc-name" placeholder="Nombre y Apellido del Estudiante *" />
+      <input type="text" id="disc-leader" placeholder="Líder o Pastor 12 *" />
+      <div style="display:flex; gap:6px;">
+        <select id="disc-level" style="flex:2;">
+          <option value="Discipulado I">Discipulado I</option>
+          <option value="Discipulado II">Discipulado II</option>
+          <option value="Discipulado III">Discipulado III</option>
+          <option value="Liderazgo">Escuela de Liderazgo</option>
+        </select>
+        <input type="number" id="disc-class-num" min="1" max="20" placeholder="# Clase" style="flex:1;" />
+      </div>
+      <button class="btn btn-accent" onclick="registerDisciple()">+ Guardar en Discipulado</button>
+      <div id="disciples-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: ESTADÍSTICAS EN TIEMPO REAL (RESTRINGIDA) -->
+  <section id="view-estadisticas" class="view-section">
+    <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff;">
+      <div style="font-size:11px; opacity:0.85; text-transform:uppercase; letter-spacing:1px;">Indicadores Ministeriales</div>
+      <div style="font-size:19px; font-weight:900; margin:4px 0;">📊 Estadísticas de Crecimiento</div>
+      <div style="font-size:12px; opacity:0.9;">Totales calculados automáticamente desde Células, Miembros y Reportes Semanales.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #0284c7;">
+        <div style="font-size:24px; font-weight:900; color:#0284c7;" id="stat-total-cells">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">Células Activas</div>
+      </div>
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #0f172a;">
+        <div style="font-size:24px; font-weight:900; color:#0f172a;" id="stat-total-members">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">Total Miembros</div>
+      </div>
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #16a34a;">
+        <div style="font-size:24px; font-weight:900; color:#16a34a;" id="stat-baptized">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">💧 Bautizados</div>
+      </div>
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #f59e0b;">
+        <div style="font-size:24px; font-weight:900; color:#f59e0b;" id="stat-not-baptized">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">⏳ No Bautizados</div>
+      </div>
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #dc2626;">
+        <div style="font-size:24px; font-weight:900; color:#dc2626;" id="stat-souls">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">🔥 Almas Ganadas</div>
+      </div>
+      <div class="card" style="margin:0; text-align:center; border-top:4px solid #7c3aed;">
+        <div style="font-size:24px; font-weight:900; color:#7c3aed;" id="stat-disciples">0</div>
+        <div style="font-size:11.5px; font-weight:700; color:#475569;">🎓 En Discipulado</div>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📣 Refuerzo de Visión (General o Puntual)</span></div>
-      <select id="vision-target">
-        <option value="General (Toda la Red)">General (Toda la Red)</option>
-        <option value="Territorio Ónice">Puntual: Territorio Ónice</option>
-        <option value="Territorio Zafiro">Puntual: Territorio Zafiro</option>
-      </select>
-      <textarea id="vision-msg" rows="2" placeholder="Escribe la palabra de enfoque o dirección semanal..."></textarea>
-      <button class="btn" onclick="sendVisionReinforcement()">Enviar Dirección de Visión</button>
-      <div id="vision-feed" style="margin-top:10px; font-size:12px;"></div>
+      <div class="card-title"><span>📑 Últimos Reportes Semanales Recibidos</span></div>
+      <div id="recent-reports-list"></div>
     </div>
   </section>
 
@@ -995,60 +1094,150 @@
     alert('✅ Reporte semanal enviado en vivo. Las gráficas del Pastor de la Visión se han actualizado.');
   }
 
-  function renderCharts() {
-    const stats = appState.weeklyStats || [];
-    const last = stats[stats.length - 1] || { asistencia: 0, almas: 0, consolidadas: 0 };
-    document.getElementById('stat-asistencia').textContent = last.asistencia;
-    document.getElementById('stat-almas').textContent = last.almas;
-    document.getElementById('stat-consolidadas').textContent = last.consolidadas;
+      function registerNewCell() {
+      const sector = (document.getElementById('cell-sector').value || '').trim();
+      const host = (document.getElementById('cell-host').value || '').trim();
+      const leader = (document.getElementById('cell-leader').value || '').trim();
+      const p12 = (document.getElementById('cell-p12').value || '').trim();
+      if (!sector || !host || !leader || !p12) {
+        alert('Completa sector, familia anfitriona, líder y Pastor 12.');
+        return;
+      }
+      appState.cells = appState.cells || [];
+      appState.cells.unshift({ id: Date.now(), sector, host, leader, p12 });
+      document.getElementById('cell-sector').value = '';
+      document.getElementById('cell-host').value = '';
+      document.getElementById('cell-leader').value = '';
+      document.getElementById('cell-p12').value = '';
+      saveState();
+      renderCharts();
+      alert('🏠 Nueva célula registrada y sumada a Estadísticas.');
+    }
 
-    const maxAsis = Math.max(100, ...stats.map(s => s.asistencia));
-    document.getElementById('chart-asistencia').innerHTML = stats.map(s => `
-      <div class="bar-col">
-        <div class="bar-val">${s.asistencia}</div>
-        <div class="bar-fill" style="height:${Math.round((s.asistencia / maxAsis) * 80)}px;"></div>
-        <div class="bar-lbl">${s.label}</div>
-      </div>
-    `).join('');
+    function submitCellReport() {
+      const cell = (document.getElementById('rep-celula').value || '').trim();
+      const territory = (document.getElementById('rep-territorio').value || '').trim();
+      const attendance = parseInt(document.getElementById('rep-asistencia').value || '0', 10);
+      const souls = parseInt(document.getElementById('rep-almas').value || '0', 10);
+      const consolidated = parseInt(document.getElementById('rep-consolidadas').value || '0', 10);
+      const news = parseInt(document.getElementById('rep-nuevas').value || '0', 10);
+      const offering = parseFloat(document.getElementById('rep-ofrenda').value || '0');
+      if (!cell || !territory) {
+        alert('Indica el nombre/sector de la célula y el Pastor 12.');
+        return;
+      }
+      appState.reports = appState.reports || [];
+      appState.reports.unshift({
+        id: Date.now(), cell, territory, attendance, souls, consolidated, news, offering,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      ['rep-celula', 'rep-territorio', 'rep-asistencia', 'rep-almas', 'rep-consolidadas', 'rep-nuevas', 'rep-ofrenda'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      saveState();
+      renderCharts();
+      alert('📋 Reporte semanal enviado.');
+    }
 
-    const maxAlmas = Math.max(15, ...stats.map(s => s.almas));
-    document.getElementById('chart-almas').innerHTML = stats.map(s => `
-      <div class="bar-col">
-        <div class="bar-val">${s.almas}</div>
-        <div class="bar-fill" style="height:${Math.round((s.almas / maxAlmas) * 80)}px; background:linear-gradient(180deg,#22c55e,#15803d);"></div>
-        <div class="bar-lbl">${s.label}</div>
-      </div>
-    `).join('');
-  }
+    function registerMember() {
+      const name = (document.getElementById('mem-name').value || '').trim();
+      const baptized = document.getElementById('mem-baptized').value;
+      const leader = (document.getElementById('mem-leader').value || '').trim();
+      if (!name || !leader) {
+        alert('Completa el nombre y el líder/célula.');
+        return;
+      }
+      appState.members = appState.members || [];
+      appState.members.unshift({ id: Date.now(), name, baptized, leader });
+      document.getElementById('mem-name').value = '';
+      document.getElementById('mem-leader').value = '';
+      saveState();
+      renderCharts();
+      alert('👤 Miembro guardado y contabilizado en Estadísticas.');
+    }
 
-  function addDisciple() {
-    const name = document.getElementById('disc-name').value.trim();
-    const baptized = document.getElementById('disc-baptized').value;
-    const level = document.getElementById('disc-level').value;
-    if (!name) return;
-    appState.disciples.push({ id: Date.now(), name, baptized, level, classes: 1 });
-    document.getElementById('disc-name').value = '';
-    saveState();
-    renderDisciples();
-  }
+    function registerDisciple() {
+      const name = (document.getElementById('disc-name').value || '').trim();
+      const leader = (document.getElementById('disc-leader').value || '').trim();
+      const level = document.getElementById('disc-level').value;
+      const classNum = (document.getElementById('disc-class-num').value || '1').trim();
+      if (!name || !leader) {
+        alert('Completa nombre y líder o Pastor 12.');
+        return;
+      }
+      appState.disciples = appState.disciples || [];
+      appState.disciples.unshift({ id: Date.now(), name, leader, level, classNum });
+      document.getElementById('disc-name').value = '';
+      document.getElementById('disc-leader').value = '';
+      document.getElementById('disc-class-num').value = '';
+      saveState();
+      renderDisciples();
+      renderCharts();
+      alert('🎓 Estudiante registrado en Discipulado.');
+    }
 
-  function incClass(id) {
-    const d = appState.disciples.find(x => x.id === id);
-    if (d && d.classes < 12) { d.classes += 1; saveState(); renderDisciples(); }
-  }
-
-  function renderDisciples() {
-    document.getElementById('disciples-list').innerHTML = (appState.disciples || []).map(d => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f1f5f9;">
-        <div>
-          <div style="font-size:12.5px; font-weight:800;">${d.name} <span class="badge ${d.baptized === 'Bautizado' ? 'badge-green' : 'badge-amber'}">${d.baptized}</span></div>
-          <div style="font-size:11px; color:var(--muted);">${d.level} • Clase ${d.classes}/12</div>
+    function renderDisciples() {
+      const box = document.getElementById('disciples-list');
+      if (!box) return;
+      const list = appState.disciples || [];
+      box.innerHTML = list.length ? list.map(d => `
+        <div style="padding:7px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
+          <strong>${d.name}</strong> • <span style="color:#7c3aed; font-weight:700;">${d.level} (Clase #${d.classNum})</span><br/>
+          <span style="color:#64748b;">Líder/P12: ${d.leader}</span>
         </div>
-        <button class="btn btn-sm btn-outline" onclick="incClass(${d.id})">+ Clase</button>
-      </div>
-    `).join('');
-  }
+      `).join('') : '<div style="font-size:12px; color:#64748b;">Sin estudiantes registrados aún.</div>';
+    }
 
+    function renderCharts() {
+      const cells = appState.cells || [];
+      const members = appState.members || [];
+      const reports = appState.reports || [];
+      const disciples = appState.disciples || [];
+
+      const baptizedCount = members.filter(m => m.baptized === 'Bautizado').length;
+      const notBaptizedCount = members.filter(m => m.baptized !== 'Bautizado').length;
+      const totalSouls = reports.reduce((acc, r) => acc + (Number(r.souls) || 0), 0);
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('stat-total-cells', cells.length);
+      setTxt('stat-total-members', members.length);
+      setTxt('stat-baptized', baptizedCount);
+      setTxt('stat-not-baptized', notBaptizedCount);
+      setTxt('stat-souls', totalSouls);
+      setTxt('stat-disciples', disciples.length);
+
+      const cellsBox = document.getElementById('cells-directory-list');
+      if (cellsBox) {
+        cellsBox.innerHTML = cells.map(c => `
+          <div style="padding:7px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
+            <strong>🏠 ${c.sector}</strong> (Anfitrión: ${c.host})<br/>
+            <span style="color:#0284c7;">Líder: ${c.leader} • P12: ${c.p12}</span>
+          </div>
+        `).join('');
+      }
+
+      const memBox = document.getElementById('members-list');
+      if (memBox) {
+        memBox.innerHTML = members.slice(0, 10).map(m => `
+          <div style="padding:6px 9px; border-bottom:1px solid #f1f5f9; font-size:12px; display:flex; justify-content:space-between;">
+            <span><strong>${m.name}</strong> (${m.leader})</span>
+            <span style="font-weight:700; color:${m.baptized === 'Bautizado' ? '#16a34a' : '#d97706'};">${m.baptized}</span>
+          </div>
+        `).join('');
+      }
+
+      const repBox = document.getElementById('recent-reports-list');
+      if (repBox) {
+        repBox.innerHTML = reports.length ? reports.slice(0, 12).map(r => `
+          <div style="padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
+            <strong>${r.cell}</strong> (${r.territory}) — <span style="color:#64748b;">${r.date || ''}</span><br/>
+            Asistencia: <strong>${r.attendance}</strong> | Almas: <strong>${r.souls}</strong> | Consolidadas: <strong>${r.consolidated}</strong> | Nuevas: <strong>${r.news}</strong>
+          </div>
+        `).join('') : '<div style="font-size:12px; color:#64748b;">Aún no hay reportes semanales registrados.</div>';
+      }
+  }
+  
   function sendVisionReinforcement() {
     const target = document.getElementById('vision-target').value;
     const msg = document.getElementById('vision-msg').value.trim();
