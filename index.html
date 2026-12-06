@@ -876,10 +876,12 @@
         appState[stateKey] = canvas.toDataURL('image/jpeg', 0.78);
         saveState();
         renderAll();
+              };
+        img.src = e.target.result;
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    }
+
       function deleteItem(collection, id) {
       if (currentRole !== 'Pastores Principales') {
         alert('Solo los Pastores Principales pueden eliminar registros.');
