@@ -163,32 +163,35 @@
     <button class="icon-btn" onclick="toggleEditMode()" id="top-edit-btn" style="font-size:11px;">✏️ OFF</button>
   </header>
 
-  <!-- ROLE SWITCHER -->
-  <div class="role-strip" id="role-strip">
-    <button class="role-chip active" onclick="setRole('Pastores Principales')">Pastores Principales</button>
-    <button class="role-chip" onclick="setRole('Pastor de la Visión')">Pastor Visión</button>
-    <button class="role-chip" onclick="setRole('Pastor 12')">Pastor 12</button>
-    <button class="role-chip" onclick="setRole('Líder de Célula')">Líder Célula</button>
-    <button class="role-chip" onclick="setRole('Servidor')">Servidor</button>
-    <button class="role-chip" onclick="setRole('Miembro')">Miembro</button>
+    <!-- BARRA DE SESIÓN SEGURA -->
+  <div id="role-strip" style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; background:#f1f5f9; border-bottom:1px solid #e2e8f0; font-size:12px;">
+    <span>Acceso: <strong id="top-role-badge" style="color:#0f172a;">Público General</strong></span>
+    <div style="display:flex; gap:6px;">
+      <button id="btn-open-login" onclick="openLoginModal()" style="background:#0284c7; color:#fff; border:none; border-radius:20px; padding:5px 12px; font-weight:700; font-size:11.5px; cursor:pointer;">🔐 Acceso Líderes</button>
+      <button id="btn-logout-role" onclick="logoutRole()" style="display:none; background:#dc2626; color:#fff; border:none; border-radius:20px; padding:5px 12px; font-weight:700; font-size:11.5px; cursor:pointer;">Cerrar Sesión</button>
+    </div>
   </div>
 
   <!-- VIEW: HOME -->
-  <section id="view-home" class="view-section active" style="padding:0; display:flex; flex-direction:column;">
+  <section id="view-home" class="view-section active">
     <div class="home-top">
-      <div style="font-size:12px; font-weight:800; color:var(--accent); letter-spacing:1px; text-transform:uppercase;">Iglesia</div>
+      <div style="font-size:12px; font-weight:800; letter-spacing:1.5px; color:#0284c7;">IGLESIA</div>
       <div class="home-logo" id="home-logo-container"></div>
-      <h2 style="margin:0; font-size:20px; font-weight:900; color:var(--primary);">Fragmentos del Cielo</h2>
-      <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">Puerto Píritu • Iglesia Reformada de América (RCA)</div>
+      <h2 style="margin:0; font-size:20px; font-weight:900; color:#0f172a;">Fragmentos del Cielo</h2>
+      <div style="font-size:11.5px; color:#475569; margin-top:2px;">Puerto Píritu • Iglesia Reformada de América (RCA)</div>
+      <div style="margin-top:8px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; font-size:11.5px; color:#334155; line-height:1.5;">
+        <div>📍 <strong>Dirección:</strong> Puerto Píritu, estado Anzoátegui</div>
+        <div>📱 <strong>WhatsApp:</strong> +58 422-600.8986 &nbsp;|&nbsp; 📘 <strong>Facebook:</strong> fragmentos del cielo</div>
+      </div>
       <div id="edit-logo-bar" style="display:none; margin-top:8px;">
-        <label class="btn btn-sm btn-outline" style="cursor:pointer;">📷 Subir Logo Oficial
+        <label class="btn btn-sm btn-outline" style="cursor:pointer;">Cambiar Logo
           <input type="file" accept="image/*" style="display:none;" onchange="uploadImage(event, 'customLogo')" />
         </label>
       </div>
     </div>
     <div class="home-curve">
-      <div style="text-align:center; font-size:11px; opacity:0.85; margin-bottom:14px;">
-        Perfil activo: <strong id="home-active-role">Pastores Principales</strong>
+      <div style="text-align:center; font-size:11px; opacity:0.85; margin-bottom:10px;">
+        Perfil activo: <strong id="home-active-role">Público General</strong>
       </div>
       <div class="grid-menu" id="home-grid-menu"></div>
     </div>
@@ -570,86 +573,127 @@
     document.getElementById('drawer').classList.toggle('open', open);
     document.getElementById('drawer-backdrop').classList.toggle('open', open);
   }
-  function goView(id) {
-    toggleDrawer(false);
-    document.querySelectorAll('.view-section').forEach(el => {
-      el.classList.remove('active');
-      el.style.display = 'none';
-    });
-    const target = document.getElementById('view-' + id);
-    if (target) {
-      target.classList.add('active');
-      target.style.display = id === 'home' ? 'flex' : 'block';
-    }
-  }
+      const RESTRICTED_VIEWS = ['cartelera', 'celulas', 'estadisticas', 'gobierno'];
 
-  function setRole(role) {
-    currentRole = role;
-    document.getElementById('home-active-role').textContent = role;
-    document.getElementById('drawer-role-label').textContent = role;
-    document.querySelectorAll('.role-chip').forEach(c => {
-      c.classList.toggle('active', c.textContent.includes(role.split(' ')[0]));
-    });
-    renderHomeGrid();
-  }
-
-  function renderHomeGrid() {
-    const baseItems = [
-      { icon: '🌅', label: 'Oración 5AM', action: () => window.open('https://meet.google.com', '_blank') },
-      { icon: '📢', label: 'Cartelera y Cumpleaños', action: () => goView('cartelera') },
-      { icon: '🗓️', label: 'Horarios', action: () => goView('cartelera') },
-      { icon: '🕸️', label: 'Células G12', action: () => goView('celulas') },
-      { icon: '🤝', label: 'Servicio', action: () => goView('servicio') },
-      { icon: '🕊️', label: 'Nosotros', action: () => goView('nosotros') }
-    ];
-    if (currentRole === 'Pastores Principales') {
-      baseItems.push({ icon: '🏛️', label: 'Gobierno', action: () => goView('gobierno') });
-      baseItems.push({ icon: '📊', label: 'Estadísticas', action: () => goView('vision') });
-      baseItems.push({ icon: '🎖️', label: 'Nombramientos', action: () => goView('gobierno') });
-    } else if (currentRole === 'Pastor de la Visión') {
-      baseItems.push({ icon: '📊', label: 'Gráficos Visión', action: () => goView('vision') });
-      baseItems.push({ icon: '📣', label: 'Refuerzo Visión', action: () => goView('vision') });
-      baseItems.push({ icon: '🛡️', label: 'Territorios', action: () => goView('celulas') });
-    } else if (currentRole === 'Pastor 12' || currentRole === 'Líder de Célula') {
-      baseItems.push({ icon: '📤', label: 'Reportar Célula', action: () => goView('celulas') });
-      baseItems.push({ icon: '🎓', label: 'Discipulado', action: () => goView('celulas') });
-      baseItems.push({ icon: '🛡️', label: 'Guardia P12', action: () => goView('celulas') });
-    } else {
-      baseItems.push({ icon: '🙏', label: 'Pedir Oración', action: () => goView('servicio') });
-      baseItems.push({ icon: '🎓', label: 'Mi Discipulado', action: () => goView('celulas') });
-      baseItems.push({ icon: '🔐', label: 'Acceso Líder', action: () => openLoginModal() });
+    function canAccessView(id) {
+      if (!RESTRICTED_VIEWS.includes(id)) return true;
+      if (currentRole === 'Pastores Principales') return true;
+      if (currentRole === 'Pastor de la Visión' && ['cartelera', 'celulas', 'estadisticas'].includes(id)) return true;
+      if (currentRole === 'Pastor 12' && ['cartelera', 'celulas', 'estadisticas'].includes(id)) return true;
+      if (currentRole === 'Líder de Célula' && ['celulas'].includes(id)) return true;
+      return false;
     }
 
-    const grid = document.getElementById('home-grid-menu');
-    grid.innerHTML = '';
-    baseItems.forEach(item => {
-      const btn = document.createElement('button');
-      btn.className = 'circle-item';
-      btn.innerHTML = `<div class="circle-icon">${item.icon}</div><div class="circle-label">${item.label}</div>`;
-      btn.onclick = item.action;
-      grid.appendChild(btn);
-    });
-  }
-
-  function toggleEditMode() {
-    editMode = !editMode;
-    document.getElementById('top-edit-btn').textContent = editMode ? '✏️ ON' : '✏️ OFF';
-    document.getElementById('drawer-edit-btn').textContent = editMode ? '✏️ Edición Rápida: ON' : '✏️ Edición Rápida: OFF';
-    document.getElementById('edit-logo-bar').style.display = editMode ? 'block' : 'none';
-    document.getElementById('bday-admin-box').style.display = editMode ? 'block' : 'none';
-    document.getElementById('notice-admin-box').style.display = editMode ? 'block' : 'none';
-
-    document.querySelectorAll('.editable-text').forEach(el => {
-      el.contentEditable = editMode ? 'true' : 'false';
-      if (!editMode) {
-        const k = el.getAttribute('data-key');
-        if (k) appState.texts[k] = el.innerHTML;
+    function goView(id) {
+      toggleDrawer(false);
+      if (!canAccessView(id)) {
+        alert('🔒 Sección restringida. Inicia sesión con tu usuario autorizado para acceder.');
+        openLoginModal();
+        return;
       }
-    });
-    if (!editMode) saveState();
-  }
+      document.querySelectorAll('.view-section').forEach(el => {
+        el.classList.remove('active');
+        el.style.display = 'none';
+      });
+      const target = document.getElementById('view-' + id);
+      if (target) {
+        target.classList.add('active');
+        target.style.display = id === 'home' ? 'flex' : 'block';
+      }
+    }
 
-  function uploadImage(event, stateKey) {
+    function syncRoleUI() {
+      const isPrincipal = currentRole === 'Pastores Principales';
+      const isPublic = currentRole === 'Público General';
+
+      const homeRole = document.getElementById('home-active-role');
+      const drawerRole = document.getElementById('drawer-role-label');
+      const topBadge = document.getElementById('top-role-badge');
+      if (homeRole) homeRole.textContent = currentRole;
+      if (drawerRole) drawerRole.textContent = currentRole;
+      if (topBadge) topBadge.textContent = currentRole;
+
+      const btnLogin = document.getElementById('btn-open-login');
+      const btnLogout = document.getElementById('btn-logout-role');
+      if (btnLogin) btnLogin.style.display = isPublic ? 'inline-block' : 'none';
+      if (btnLogout) btnLogout.style.display = isPublic ? 'none' : 'inline-block';
+
+      const topEdit = document.getElementById('top-edit-btn');
+      const drawerEdit = document.getElementById('drawer-edit-btn');
+      if (topEdit) topEdit.style.display = isPrincipal ? 'inline-flex' : 'none';
+      if (drawerEdit) drawerEdit.style.display = isPrincipal ? 'flex' : 'none';
+
+      if (!isPrincipal && editMode) {
+        editMode = false;
+      }
+      renderHomeGrid();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      syncRoleUI();
+    }
+
+    function logoutRole() {
+      currentRole = 'Público General';
+      syncRoleUI();
+      goView('home');
+    }
+
+    function renderHomeGrid() {
+      const allModules = [
+        { id: 'oracion', icon: '🌅', label: 'Matutino Semanal' },
+        { id: 'servicio', icon: '⛪', label: 'Servicios' },
+        { id: 'horarios', icon: '🌍', label: 'Jesús Nos Envía' },
+        { id: 'nosotros', icon: '🕊️', label: 'Nosotros' },
+        { id: 'nombramientos', icon: '📩', label: 'Contáctanos' },
+        { id: 'cartelera', icon: '👥', label: 'Pastores de la Visión' },
+        { id: 'celulas', icon: '🕸️', label: 'Células / Redes' },
+        { id: 'estadisticas', icon: '📊', label: 'Estadísticas' },
+        { id: 'gobierno', icon: '🏛️', label: 'Mejoras' }
+      ];
+
+      const visibleModules = allModules.filter(m => canAccessView(m.id));
+      const grid = document.getElementById('home-grid-menu');
+      grid.innerHTML = '';
+      visibleModules.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'circle-item';
+        btn.innerHTML = `<div class="circle-icon">${item.icon}</div><span>${item.label}</span>`;
+        btn.onclick = () => goView(item.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleEditMode() {
+      if (currentRole !== 'Pastores Principales') {
+        alert('Solo los Pastores Principales tienen permiso de edición.');
+        return;
+      }
+      editMode = !editMode;
+      const topBtn = document.getElementById('top-edit-btn');
+      const drawerBtn = document.getElementById('drawer-edit-btn');
+      if (topBtn) topBtn.textContent = editMode ? '💾 Guardar' : '✏️ Editar';
+      if (drawerBtn) drawerBtn.textContent = editMode ? '💾 Guardar Cambios' : '✏️ Modo Edición';
+      const logoBar = document.getElementById('edit-logo-bar');
+      const bdayBox = document.getElementById('bday-admin-box');
+      const noticeBox = document.getElementById('notice-admin-box');
+      if (logoBar) logoBar.style.display = editMode ? 'block' : 'none';
+      if (bdayBox) bdayBox.style.display = editMode ? 'block' : 'none';
+      if (noticeBox) noticeBox.style.display = editMode ? 'block' : 'none';
+
+      document.querySelectorAll('.editable-text').forEach(el => {
+        el.contentEditable = editMode ? 'true' : 'false';
+        if (!editMode) {
+          const k = el.getAttribute('data-key');
+          if (k) appState.texts[k] = el.innerHTML;
+        }
+      });
+      if (!editMode) saveState();
+    }
+
+    editMode = !editMode;
+    
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
