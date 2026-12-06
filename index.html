@@ -683,7 +683,13 @@
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
       docRef = db.collection('iglesia_fragmentos').doc('estado_en_vivo');
-
+        setTimeout(() => {
+          const b = document.getElementById('firebase-status');
+          if (b && b.textContent.includes('Conectando')) {
+            b.textContent = '🟢 Modo Activo • Local';
+          }
+        }, 4000);
+  
       docRef.onSnapshot((snap) => {
         const badge = document.getElementById('firebase-status');
         badge.textContent = '🟢 En Vivo • Firebase';
