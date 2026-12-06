@@ -393,6 +393,20 @@
       <button class="btn btn-sm" onclick="approveLeader()">Ratificar Nombramiento</button>
       <div id="nom-list" style="margin-top:8px; font-size:12px;"></div>
     </div>
+            <div class="card" style="border-left:4px solid #16a34a;">
+      <div class="card-title"><span>🙋 Voluntarios Inscritos (Jesús Nos Envía)</span></div>
+      <div id="admin-volunteers-list" style="font-size:12px;"></div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #0284c7;">
+      <div class="card-title"><span>📩 Mensajes Recibidos (Contáctanos)</span></div>
+      <div id="admin-contacts-list" style="font-size:12px;"></div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title"><span>🙏 Peticiones de Oración y Consejería</span></div>
+      <div id="admin-prayers-list" style="font-size:12px;"></div>
+    </div>
   </section>
 
     <!-- 1. MATUTINO SEMANAL (TODO PÚBLICO) -->
@@ -1262,11 +1276,47 @@
     alert('🙏 Petición enviada al equipo pastoral.');
   }
 
-  function renderLists() {
-    document.getElementById('vision-feed').innerHTML = (appState.visionFeed || []).map(v => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">• ${v}</div>`).join('');
-    document.getElementById('nom-list').innerHTML = (appState.nominations || []).map(n => `<div style="padding:4px 0;">🎖️ ${n}</div>`).join('');
-    document.getElementById('prayer-list').innerHTML = (appState.prayers || []).map(p => `<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">🙏 ${p}</div>`).join('');
-  }
+      function renderLists() {
+      const vFeed = document.getElementById('vision-feed');
+      if (vFeed) vFeed.innerHTML = (appState.visionFeed || []).map(x => `<div style="padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:12px;">${x}</div>`).join('');
+
+      const nList = document.getElementById('nom-list');
+      if (nList) nList.innerHTML = (appState.nominations || []).map(x => `<div style="padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:12px;">${x}</div>`).join('');
+
+      const prayersHtml = (appState.prayers || []).length
+        ? (appState.prayers || []).map(x => `<div style="padding:7px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; margin-bottom:6px; font-size:12px;">${x}</div>`).join('')
+        : '<div style="color:#64748b;">Sin peticiones pendientes.</div>';
+
+      const pList = document.getElementById('prayer-list');
+      if (pList) pList.innerHTML = (currentRole !== 'Público General') ? prayersHtml : '';
+
+      const adminPrayers = document.getElementById('admin-prayers-list');
+      if (adminPrayers) adminPrayers.innerHTML = prayersHtml;
+
+      const adminVols = document.getElementById('admin-volunteers-list');
+      if (adminVols) {
+        const vols = appState.volunteers || [];
+        adminVols.innerHTML = vols.length ? vols.map(v => `
+          <div style="padding:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; margin-bottom:6px;">
+            <strong>${v.name}</strong> • <span style="color:#15803d; font-weight:700;">${v.area}</span> <span style="color:#64748b;">(${v.date || ''})</span><br/>
+            <span>Equipos: <strong>${v.hasEquip}</strong>${v.equipDetail ? ' (' + v.equipDetail + ')' : ''}</span><br/>
+            <span>Iglesia: <strong>${v.hasChurch}</strong>${v.churchName ? ' — ' + v.churchName + ' (Pastor: ' + (v.pastorName || 'N/A') + ')' : ''}</span>
+          </div>
+        `).join('') : '<div style="color:#64748b;">Aún no hay voluntarios registrados.</div>';
+      }
+
+      const adminContacts = document.getElementById('admin-contacts-list');
+      if (adminContacts) {
+        const msgs = appState.contacts || [];
+        adminContacts.innerHTML = msgs.length ? msgs.map(c => `
+          <div style="padding:8px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; margin-bottom:6px;">
+            <strong>${c.name}</strong> <span style="color:#64748b;">(${c.date || ''})</span><br/>
+            <span>📞 ${c.phone} • ✉️ ${c.email}</span><br/>
+            <div style="margin-top:4px; color:#0f172a;">"${c.msg}"</div>
+          </div>
+        `).join('') : '<div style="color:#64748b;">No hay mensajes de contacto nuevos.</div>';
+      }
+    }
 
       function getAuthUsers() {
       if (!appState.users || !appState.users.length) {
