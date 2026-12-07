@@ -1515,17 +1515,16 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', () => {
       const cached = localStorage.getItem('fc_live_backup');
       if (cached) { try { appState = { ...appState, ...JSON.parse(cached) }; } catch(e) {} }
       currentRole = 'Público General';
       renderAll();
       initFirebase();
       if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
-}
-
-    );
+        navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+      }
+    });
 </script>
 </body>
 </html>
