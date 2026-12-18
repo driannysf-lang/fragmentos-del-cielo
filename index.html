@@ -1271,14 +1271,37 @@
       setTxt('stat-souls', totalSouls);
       setTxt('stat-disciples', disciples.length);
 
-      const cellsBox = document.getElementById('cells-directory-list');
+            const cellsBox = document.getElementById('cells-directory-list');
       if (cellsBox) {
-        cellsBox.innerHTML = cells.map(c => `
-          <div style="padding:7px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
-            <strong>🏠 ${c.sector}</strong> (Anfitrión: ${c.host})<br/>
-            <span style="color:#0284c7;">Líder: ${c.leader} • P12: ${c.p12}</span>
-          </div>
-        `).join('');
+        const cells = appState.cells || [];
+        const canApprove = ['Pastores Principales', 'Pastor de la Visión'].includes(currentRole);
+        const isPrincipal = currentRole === 'Pastores Principales';
+        if (!cells.length) {
+          cellsBox.innerHTML = '<div style="font-size:12px; color:#64748b;">Aún no hay células registradas.</div>';
+        } else {
+          cellsBox.innerHTML = cells.map(c => {
+            const isPending = c.status === 'Pendiente';
+            const badge = isPending
+              ? '<span style="background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">⏳ Pendiente</span>'
+              : '<span style="background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">✅ Aprobada</span>';
+            const btns = `
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${canApprove && isPending ? `<button class="btn btn-sm btn-success" style="padding:4px 8px; font-size:11px;" onclick="approveCell(${c.id})">✅ Aprobar</button>` : ''}
+                ${isPrincipal ? `<button class="btn btn-sm" style="background:#dc2626; padding:4px 7px; font-size:11px;" onclick="deleteItem('cells', ${c.id})">🗑️</button>` : ''}
+              </div>
+            `;
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:6px; font-size:12px;">
+                <div>
+                  <strong>${c.sector}</strong> ${badge}<br/>
+                  <span style="color:#475569;">Anfitrión: ${c.host} • Líder: ${c.leader}</span><br/>
+                  <span style="color:#0284c7; font-size:11px;">Red: ${c.p12}${c.approvedBy ? ' • Aprobó: ' + c.approvedBy : ''}</span>
+                </div>
+                ${btns}
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       const memBox = document.getElementById('members-list');
