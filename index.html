@@ -1278,7 +1278,7 @@
         const cells = appState.cells || [];
         const roleNorm = (currentRole || '').trim().toLowerCase();
 const isPrincipal = roleNorm.includes('principales');
-const canApprove = true; // temporal para probar
+const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.includes('vision');
         if (!cells.length) {
           cellsBox.innerHTML = '<div style="font-size:12px; color:#64748b;">Aún no hay células registradas.</div>';
         } else {
