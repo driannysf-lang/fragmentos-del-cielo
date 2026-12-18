@@ -266,8 +266,10 @@
       <div class="card-title"><span>🏠 Registro de Nueva Célula</span></div>
       <input type="text" id="cell-sector" placeholder="Sector / Urbanización *" />
       <input type="text" id="cell-host" placeholder="Familia Anfitriona *" />
-      <input type="text" id="cell-leader" placeholder="Líder de la Célula *" />
-      <input type="text" id="cell-p12" placeholder="Pastor 12 / Red a la que pertenece *" />
+        <input type="text" id="cell-leader" placeholder="Nombre del Líder de Célula *" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box; margin-bottom:8px;">
+  <select id="cell-p12" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; box-sizing:border-box; margin-bottom:8px;">
+    <option value="">-- Selecciona Territorio / Red * --</option>
+  </select>
       <button class="btn" onclick="registerNewCell()">+ Registrar Célula</button>
       <div id="cells-directory-list" style="margin-top:10px;"></div>
     </div>
@@ -276,7 +278,9 @@
     <div class="card">
       <div class="card-title"><span>📋 Reporte Semanal de Célula</span></div>
       <input type="text" id="rep-celula" placeholder="Nombre o Sector de la Célula *" />
-      <input type="text" id="rep-territorio" placeholder="Pastor 12 / Territorio *" />
+        <select id="rep-territorio" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; box-sizing:border-box; margin-bottom:8px;">
+    <option value="">-- Selecciona Territorio / Red * --</option>
+        </select>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
         <input type="number" id="rep-asistencia" placeholder="Asistencia total" />
         <input type="number" id="rep-almas" placeholder="Almas ganadas" />
