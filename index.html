@@ -1266,7 +1266,7 @@
       const totalSouls = reports.reduce((acc, r) => acc + (Number(r.souls) || 0), 0);
 
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setTxt('stat-active-cells', (appState.cells || []).filter(c => c.status !== 'Pendiente').length);
+      setTxt('stat-total-cells', (appState.cells || []).filter(c => c.status !== 'Pendiente').length);
       setTxt('stat-total-members', members.length);
       setTxt('stat-baptized', baptizedCount);
       setTxt('stat-not-baptized', notBaptizedCount);
