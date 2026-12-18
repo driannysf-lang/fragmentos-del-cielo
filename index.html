@@ -1141,7 +1141,7 @@
         alert('Completa sector, familia anfitriona, líder y Pastor 12.');
         return;
       }
-      appState.cells = appState.cells || [];
+      (appState.cells || []).filter(c => c.status !== 'Pendiente').length
       const canAutoApprove = ['Pastores Principales', 'Pastor de la Visión'].includes(currentRole);
       appState.cells.unshift({
         id: Date.now(),
