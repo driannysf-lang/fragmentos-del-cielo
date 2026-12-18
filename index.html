@@ -1272,7 +1272,9 @@
       setTxt('stat-not-baptized', notBaptizedCount);
       setTxt('stat-souls', totalSouls);
       setTxt('stat-disciples', disciples.length);
-
+              renderTerritoriesPanel();
+        fillTerritorySelects();
+      
             const cellsBox = document.getElementById('cells-directory-list');
       if (cellsBox) {
         const cells = appState.cells || [];
