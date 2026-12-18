@@ -1133,7 +1133,7 @@
     alert('✅ Reporte semanal enviado en vivo. Las gráficas del Pastor de la Visión se han actualizado.');
   }
 
-      function registerNewCell() {
+          function registerNewCell() {
       const sector = (document.getElementById('cell-sector').value || '').trim();
       const host = (document.getElementById('cell-host').value || '').trim();
       const leader = (document.getElementById('cell-leader').value || '').trim();
@@ -1142,7 +1142,7 @@
         alert('Completa sector, familia anfitriona, líder y Pastor 12.');
         return;
       }
-            appState.cells = appState.cells || [];
+      appState.cells = appState.cells || [];
       const canAutoApprove = ['Pastores Principales', 'Pastor de la Visión'].includes(currentRole);
       appState.cells.unshift({
         id: Date.now(),
@@ -1153,7 +1153,18 @@
         status: canAutoApprove ? 'Aprobada' : 'Pendiente',
         approvedBy: canAutoApprove ? currentRole : ''
       });
-            function approveCell(id) {
+      document.getElementById('cell-sector').value = '';
+      document.getElementById('cell-host').value = '';
+      document.getElementById('cell-leader').value = '';
+      document.getElementById('cell-p12').value = '';
+      saveState();
+      renderCharts();
+      alert(canAutoApprove
+        ? '✅ Nueva célula registrada y aprobada automáticamente.'
+        : '⏳ Nueva célula registrada. Queda pendiente de aprobación por el Pastor de la Visión o Pastores Principales.');
+    }
+
+    function approveCell(id) {
       if (!['Pastores Principales', 'Pastor de la Visión'].includes(currentRole)) {
         alert('Solo los Pastores Principales o el Pastor de la Visión pueden aprobar la apertura de una nueva célula.');
         return;
@@ -1166,16 +1177,6 @@
         renderCharts();
         alert(`✅ Célula en "${cell.sector}" aprobada por ${currentRole}.`);
       }
-            }
-      document.getElementById('cell-sector').value = '';
-      document.getElementById('cell-host').value = '';
-      document.getElementById('cell-leader').value = '';
-      document.getElementById('cell-p12').value = '';
-      saveState();
-      renderCharts();
-      alert(canAutoApprove
-        ? '✅ Nueva célula registrada y aprobada automáticamente.'
-        : '⏳ Nueva célula registrada. Queda pendiente de aprobación por el Pastor de la Visión o Pastores Principales.');
     }
 
     function submitCellReport() {
