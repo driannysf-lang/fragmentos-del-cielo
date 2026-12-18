@@ -905,6 +905,17 @@
       renderAll();
     }
 
+        function reviewProposedLeader(id) {
+      if (!['Pastor de la Visión', 'Pastores Principales'].includes(currentRole)) return;
+      const item = (appState.leaders || []).find(l => l.id === id);
+      if (item) {
+        item.status = 'Revisado';
+        saveState();
+        renderAll();
+        alert(`🔍 ${item.name} marcado como Revisado y Recomendado para aprobación final.`);
+      }
+    }
+
     function approveProposedLeader(id) {
       if (currentRole !== 'Pastores Principales') return;
       const item = (appState.leaders || []).find(l => l.id === id);
@@ -914,7 +925,8 @@
         renderAll();
         alert(`✅ ${item.name} ha sido aprobado como ${item.role}.`);
       }
-  }
+    }
+
         function renderLogosAndPhotos() {
     const logoHtml = appState.customLogo
       ? `<img src="${appState.customLogo}" style="width:100%; height:100%; object-fit:contain;" />`
@@ -1001,13 +1013,20 @@
         }
         box.innerHTML = items.map(l => {
           const isPending = l.status === 'Pendiente';
+                    const isPending = l.status === 'Pendiente';
+          const isReviewed = l.status === 'Revisado';
           const badge = isPending
             ? '<span style="background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">⏳ Propuesto</span>'
-            : '<span style="background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">✅ Aprobado</span>';
-          const adminBtns = isPrincipal ? `
+            : isReviewed
+              ? '<span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">🔍 Revisado</span>'
+              : '<span style="background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:800;">✅ Aprobado</span>';
+
+          const isVision = currentRole === 'Pastor de la Visión';
+          const adminBtns = (isPrincipal || (isVision && isPending)) ? `
             <div style="display:flex; flex-direction:column; gap:4px;">
-              ${isPending ? `<button class="btn btn-sm btn-success" style="padding:4px 7px; font-size:11px;" onclick="approveProposedLeader(${l.id})">✅</button>` : ''}
-              <button class="btn btn-sm" style="background:#dc2626; padding:4px 7px; font-size:11px;" onclick="deleteItem('leaders', ${l.id})">🗑️</button>
+              ${(isVision || isPrincipal) && isPending ? `<button class="btn btn-sm btn-accent" style="padding:4px 7px; font-size:11px;" title="Revisar y Recomendar" onclick="reviewProposedLeader(${l.id})">🔍</button>` : ''}
+              ${isPrincipal && (isPending || isReviewed) ? `<button class="btn btn-sm btn-success" style="padding:4px 7px; font-size:11px;" title="Aprobar" onclick="approveProposedLeader(${l.id})">✅</button>` : ''}
+              ${isPrincipal ? `<button class="btn btn-sm" style="background:#dc2626; padding:4px 7px; font-size:11px;" title="Eliminar" onclick="deleteItem('leaders', ${l.id})">🗑️</button>` : ''}
             </div>
           ` : '';
           return `
@@ -1123,15 +1142,40 @@
         alert('Completa sector, familia anfitriona, líder y Pastor 12.');
         return;
       }
-      appState.cells = appState.cells || [];
-      appState.cells.unshift({ id: Date.now(), sector, host, leader, p12 });
+            appState.cells = appState.cells || [];
+      const canAutoApprove = ['Pastores Principales', 'Pastor de la Visión'].includes(currentRole);
+      appState.cells.unshift({
+        id: Date.now(),
+        sector,
+        host,
+        leader,
+        p12,
+        status: canAutoApprove ? 'Aprobada' : 'Pendiente',
+        approvedBy: canAutoApprove ? currentRole : ''
+      });
+            function approveCell(id) {
+      if (!['Pastores Principales', 'Pastor de la Visión'].includes(currentRole)) {
+        alert('Solo los Pastores Principales o el Pastor de la Visión pueden aprobar la apertura de una nueva célula.');
+        return;
+      }
+      const cell = (appState.cells || []).find(c => c.id === id);
+      if (cell) {
+        cell.status = 'Aprobada';
+        cell.approvedBy = currentRole;
+        saveState();
+        renderCharts();
+        alert(`✅ Célula en "${cell.sector}" aprobada por ${currentRole}.`);
+      }
+            }
       document.getElementById('cell-sector').value = '';
       document.getElementById('cell-host').value = '';
       document.getElementById('cell-leader').value = '';
       document.getElementById('cell-p12').value = '';
       saveState();
       renderCharts();
-      alert('🏠 Nueva célula registrada y sumada a Estadísticas.');
+      alert(canAutoApprove
+        ? '✅ Nueva célula registrada y aprobada automáticamente.'
+        : '⏳ Nueva célula registrada. Queda pendiente de aprobación por el Pastor de la Visión o Pastores Principales.');
     }
 
     function submitCellReport() {
