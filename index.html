@@ -673,6 +673,7 @@ function getTerritoryPastor(id) {
 }
 
 function getTerritoryLabel(t) {
+          renderHomeWall();
   return `${t.name} — ${t.tribe} (${getTerritoryPastor(t.id)})`;
 }
 
