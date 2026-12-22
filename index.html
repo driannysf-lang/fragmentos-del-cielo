@@ -157,6 +157,34 @@
     <div id="home-wall-list" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 </div>
+  
+<!-- PANTALLA DE REGISTRO DE PRIMERA VEZ -->
+<div id="user-register-screen" style="display:none; position:fixed; inset:0; z-index:10000; overflow-y:auto; background:#0f2942; padding:18px; box-sizing:border-box;">
+  <div style="max-width:460px; margin:24px auto; background:#ffffff; border-radius:18px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="font-size:12px; font-weight:700; color:#0369a1; letter-spacing:1px;">IGLESIA FRAGMENTOS DEL CIELO</div>
+      <h2 style="margin:6px 0 4px; font-size:21px; color:#0f2942;">¡Bienvenido a casa!</h2>
+      <p style="margin:0; font-size:13px; color:#475569;">Por favor regístrate una sola vez para ingresar a nuestra app.</p>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <input type="text" id="reg-name" placeholder="Nombre y Apellido *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+      <input type="tel" id="reg-phone" placeholder="Teléfono / WhatsApp *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+      <select id="reg-role" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box; background:#fff;">
+        <option value="">¿Cuál es tu rol o visita? *</option>
+        <option value="Invitado / Visitante">Invitado / Visitante</option>
+        <option value="Miembro de la Iglesia">Miembro de la Iglesia</option>
+        <option value="Líder de Célula">Líder de Célula</option>
+        <option value="Pastor 12">Pastor 12</option>
+        <option value="Pastor de la Visión">Pastor de la Visión</option>
+      </select>
+      <input type="text" id="reg-leader" placeholder="¿Quién te invitó o cuál es tu líder? (opcional)" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+    </div>
+
+    <button type="button" onclick="submitFirstTimeRegistration()" style="width:100%; margin-top:16px; background:#16a34a; color:#ffffff; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer;">Completar Registro y Entrar</button>
+    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">Tus datos se guardarán de forma segura para brindarte una mejor atención.</div>
+  </div>
+</div>
 
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
@@ -1080,6 +1108,51 @@ function renderHomeWall() {
     </div>
   `).join('');
 }
+function checkFirstTimeRegistration() {
+  const registered = localStorage.getItem('fdc_user_registered');
+  const regScreen = document.getElementById('user-register-screen');
+  if (!regScreen) return;
+  if (!registered) {
+    regScreen.style.display = 'block';
+  } else {
+    regScreen.style.display = 'none';
+  }
+}
+
+function submitFirstTimeRegistration() {
+  const name = (document.getElementById('reg-name')?.value || '').trim();
+  const phone = (document.getElementById('reg-phone')?.value || '').trim();
+  const role = (document.getElementById('reg-role')?.value || '').trim();
+  const leader = (document.getElementById('reg-leader')?.value || '').trim();
+
+  if (!name || !phone || !role) {
+    alert('Por favor completa Nombre, Teléfono y tu rol para continuar.');
+    return;
+  }
+
+  const newMember = {
+    id: Date.now(),
+    name,
+    phone,
+    role,
+    leader,
+    registeredAt: new Date().toISOString()
+  };
+
+  if (!appState.registeredUsers) appState.registeredUsers = [];
+  appState.registeredUsers.push(newMember);
+  if (typeof saveState === 'function') saveState();
+
+  localStorage.setItem('fdc_user_registered', 'true');
+  localStorage.setItem('fdc_user_name', name);
+
+  const regScreen = document.getElementById('user-register-screen');
+  if (regScreen) regScreen.style.display = 'none';
+
+  alert('¡Gracias por registrarte, ' + name + '! Bienvenido a Fragmentos del Cielo.');
+}
+
+document.addEventListener('DOMContentLoaded', checkFirstTimeRegistration);
 
   document.addEventListener('DOMContentLoaded', renderHomeWall);
   
