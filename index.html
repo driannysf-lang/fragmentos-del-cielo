@@ -152,6 +152,7 @@
 
       <button type="button" onclick="saveWallPost()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-size:14px; font-weight:700; cursor:pointer;">Guardar Publicación</button>
       <button type="button" onclick="openRegisteredUsersModal()" style="width:100%; margin-top:8px; background:#0369a1; color:#fff; border:none; border-radius:10px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;">📋 Ver Lista de Registrados</button>
+      <button type="button" onclick="openMonthlyReportModal()" style="width:100%; text-align:left; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; color:#0f2942; margin-top:8px; cursor:pointer;">📊 Reporte Mensual</button>
     </div>
 
     <!-- Lista de publicaciones que aparecen en el inicio -->
@@ -253,6 +254,25 @@
 
     <!-- Lista de actividades -->
     <div id="activities-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+  
+<!-- MODAL: REPORTE MENSUAL AUTOMÁTICO (SOLO ADMIN) -->
+<div id="monthly-report-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:99998; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:520px; margin:16px auto; background:#ffffff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">📊 Reporte Mensual Automático</h3>
+      <button type="button" onclick="closeMonthlyReportModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center;">
+      <label style="font-size:12px; font-weight:700; color:#334155;">Mes del reporte:</label>
+      <input type="month" id="report-month-input" onchange="renderMonthlyReport()" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+    </div>
+
+    <div id="monthly-report-content" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+    <button type="button" onclick="shareMonthlyReportWhatsApp()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:700; font-size:13px; margin-top:14px; cursor:pointer;">📤 Enviar Reporte por WhatsApp</button>
   </div>
 </div>
 
@@ -2267,6 +2287,123 @@ function renderActivitiesList() {
       </div>
     </div>
   `).join('');
+}
+  function openMonthlyReportModal() {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) {
+    alert('Solo Pastores Principales pueden ver el Reporte Mensual.');
+    return;
+  }
+  const modal = document.getElementById('monthly-report-modal');
+  const monthInput = document.getElementById('report-month-input');
+  if (!modal) return;
+
+  if (monthInput && !monthInput.value) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    monthInput.value = `${y}-${m}`;
+  }
+
+  renderMonthlyReport();
+  modal.style.display = 'block';
+}
+
+function closeMonthlyReportModal() {
+  const modal = document.getElementById('monthly-report-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function getMonthlyReportData() {
+  const monthInput = document.getElementById('report-month-input');
+  const selectedMonth = monthInput ? monthInput.value : ''; // formato YYYY-MM
+
+  const users = Array.isArray(appState.registeredUsers) ? appState.registeredUsers : [];
+  const activities = Array.isArray(appState.activities) ? appState.activities : [];
+  const cells = Array.isArray(appState.cells) ? appState.cells : [];
+  const wallPosts = Array.isArray(appState.wallPosts) ? appState.wallPosts : [];
+
+  const usersInMonth = selectedMonth
+    ? users.filter(u => (u.createdAt || u.registeredAt || '').startsWith(selectedMonth))
+    : users;
+
+  const actsInMonth = selectedMonth
+    ? activities.filter(a => (a.date || a.createdAt || '').startsWith(selectedMonth))
+    : activities;
+
+  const semanales = actsInMonth.filter(a => a.type === 'semanal').length;
+  const mensuales = actsInMonth.filter(a => a.type === 'mensual').length;
+  const generales = actsInMonth.filter(a => !a.type || a.type === 'general').length;
+
+  const totalTerritories = typeof TERRITORIES !== 'undefined' ? TERRITORIES.length : 12;
+
+  return {
+    selectedMonth: selectedMonth || 'Histórico total',
+    totalUsers: users.length,
+    newUsersInMonth: usersInMonth.length,
+    totalActivities: actsInMonth.length,
+    semanales,
+    mensuales,
+    generales,
+    totalCells: cells.length,
+    totalWallPosts: wallPosts.length,
+    totalTerritories
+  };
+}
+
+function renderMonthlyReport() {
+  const container = document.getElementById('monthly-report-content');
+  if (!container) return;
+  const d = getMonthlyReportData();
+
+  container.innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:12px; text-align:center;">
+        <div style="font-size:24px; font-weight:800; color:#0369a1;">${d.totalUsers}</div>
+        <div style="font-size:11px; font-weight:700; color:#334155;">Usuarios Totales</div>
+      </div>
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px; text-align:center;">
+        <div style="font-size:24px; font-weight:800; color:#15803d;">+${d.newUsersInMonth}</div>
+        <div style="font-size:11px; font-weight:700; color:#334155;">Nuevos en el Mes</div>
+      </div>
+      <div style="background:#fefce8; border:1px solid #fef08a; border-radius:12px; padding:12px; text-align:center;">
+        <div style="font-size:24px; font-weight:800; color:#a16207;">${d.totalActivities}</div>
+        <div style="font-size:11px; font-weight:700; color:#334155;">Actividades (${d.selectedMonth})</div>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; text-align:center;">
+        <div style="font-size:24px; font-weight:800; color:#0f2942;">${d.totalTerritories}</div>
+        <div style="font-size:11px; font-weight:700; color:#334155;">Territorios / Redes</div>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-size:12px; color:#334155; line-height:1.7;">
+      <strong>📌 Desglose de Cartelera (${d.selectedMonth}):</strong><br>
+      • Semanales: <strong>${d.semanales}</strong> &nbsp;|&nbsp; Mensuales: <strong>${d.mensuales}</strong> &nbsp;|&nbsp; Generales: <strong>${d.generales}</strong><br>
+      <strong>📌 Otros indicadores de la App:</strong><br>
+      • Células registradas: <strong>${d.totalCells}</strong><br>
+      • Publicaciones en Muro: <strong>${d.totalWallPosts}</strong>
+    </div>
+  `;
+}
+
+function shareMonthlyReportWhatsApp() {
+  const d = getMonthlyReportData();
+  const text = [
+    `📊 *REPORTE MENSUAL — FRAGMENTOS DEL CIELO*`,
+    `🗓 Período: *${d.selectedMonth}*`,
+    ``,
+    `👥 *Usuarios:* ${d.totalUsers} totales (+${d.newUsersInMonth} nuevos este mes)`,
+    `📅 *Actividades del mes:* ${d.totalActivities}`,
+    `   • Semanales: ${d.semanales}`,
+    `   • Mensuales: ${d.mensuales}`,
+    `   • Generales: ${d.generales}`,
+    `🗺 *Territorios / Redes activos:* ${d.totalTerritories}`,
+    `🏠 *Células registradas:* ${d.totalCells}`,
+    `📌 *Publicaciones en Muro:* ${d.totalWallPosts}`,
+    ``,
+    `✨ *2027: Tiempo de Restitución*`
+  ].join('\n');
+
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 </script>
 </body>
