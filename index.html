@@ -212,6 +212,7 @@
       <h3 style="margin:0; font-size:17px; color:#0f2942;">📋 Usuarios Registrados (<span id="reg-count">0</span>)</h3>
       <button type="button" onclick="closeRegisteredUsersModal()" style="background:#f1f5f9; color:#334155; border:none; border-radius:8px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
     </div>
+    <input type="search" id="reg-search-input" oninput="renderRegisteredUsersList()" placeholder="🔍 Buscar por nombre, teléfono o rol..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; margin-bottom:12px; box-sizing:border-box;">
     <div id="registered-users-list" style="display:flex; flex-direction:column; gap:10px; max-height:65vh; overflow-y:auto;"></div>
   </div>
 </div>
@@ -1250,37 +1251,67 @@ function openRegisteredUsersModal() {
     return;
   }
   const modal = document.getElementById('registered-users-modal');
+  const searchInput = document.getElementById('reg-search-input');
+  if (!modal) return;
+  if (searchInput) searchInput.value = '';
+  renderRegisteredUsersList();
+  modal.style.display = 'block';
+}
+
+function renderRegisteredUsersList() {
   const list = document.getElementById('registered-users-list');
   const count = document.getElementById('reg-count');
-  if (!modal || !list) return;
+  const query = (document.getElementById('reg-search-input')?.value || '').trim().toLowerCase();
+  if (!list) return;
 
-  const users = (appState.registeredUsers || []).slice().reverse();
-  if (count) count.textContent = users.length;
+  const allUsers = (appState.registeredUsers || []).slice().reverse();
+  const filtered = query
+    ? allUsers.filter(u =>
+        (u.name || '').toLowerCase().includes(query) ||
+        (u.phone || '').toLowerCase().includes(query) ||
+        (u.role || '').toLowerCase().includes(query) ||
+        (u.leader || '').toLowerCase().includes(query)
+      )
+    : allUsers;
 
-  if (!users.length) {
-    list.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px; font-size:13px;">Aún no hay usuarios registrados.</div>`;
-  } else {
-    list.innerHTML = users.map(u => {
-      const cleanPhone = (u.phone || '').replace(/\D/g, '');
-      const dateStr = u.registeredAt ? new Date(u.registeredAt).toLocaleDateString('es-VE') : '';
-      return `
-        <div style="border:1px solid #e2e8f0; border-radius:12px; padding:10px; background:#f8fafc;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="color:#0f2942; font-size:14px;">${u.name || 'Sin nombre'}</strong>
-            <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:99px; font-weight:700;">${u.role || 'Miembro'}</span>
-          </div>
-          <div style="font-size:12px; color:#334155; margin-top:4px;">
-            📞 ${u.phone || 'No indicado'}
-            ${u.leader ? `<br>👤 Invitado/Líder: ${u.leader}` : ''}
-            ${dateStr ? `<br>📅 Registro: ${dateStr}` : ''}
-          </div>
-          ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" style="display:inline-block; margin-top:8px; background:#16a34a; color:#fff; text-decoration:none; font-size:12px; font-weight:700; padding:5px 10px; border-radius:8px;">💬 Escribir por WhatsApp</a>` : ''}
-        </div>
-      `;
-    }).join('');
+  if (count) count.textContent = filtered.length;
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px; font-size:13px;">${query ? 'No se encontraron resultados para "' + query + '".' : 'Aún no hay usuarios registrados.'}</div>`;
+    return;
   }
 
-  modal.style.display = 'block';
+  list.innerHTML = filtered.map(u => {
+    const cleanPhone = (u.phone || '').replace(/\D/g, '');
+    const dateStr = u.registeredAt ? new Date(u.registeredAt).toLocaleDateString('es-VE') : '';
+    const safeName = (u.name || 'Sin nombre').replace(/'/g, "\\'");
+    return `
+      <div style="border:1px solid #e2e8f0; border-radius:12px; padding:10px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="color:#0f2942; font-size:14px;">${u.name || 'Sin nombre'}</strong>
+          <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:99px; font-weight:700;">${u.role || 'Miembro'}</span>
+        </div>
+        <div style="font-size:12px; color:#334155; margin-top:4px;">
+          📞 ${u.phone || 'No indicado'}
+          ${u.leader ? `<br>👤 Invitado/Líder: ${u.leader}` : ''}
+          ${dateStr ? `<br>📅 Registro: ${dateStr}` : ''}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px;">💬 Escribir por WhatsApp</a>` : ''}
+          <button type="button" onclick="deleteRegisteredUser(${u.id}, '${safeName}')" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">🗑️ Eliminar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteRegisteredUser(id, name) {
+  if (!isWallAdmin()) return;
+  if (!confirm('¿Seguro que deseas eliminar el registro de "' + name + '"?')) return;
+
+  appState.registeredUsers = (appState.registeredUsers || []).filter(u => u.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderRegisteredUsersList();
 }
 
 function closeRegisteredUsersModal() {
