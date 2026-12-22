@@ -887,7 +887,159 @@ function renderTerritoriesPanel() {
       syncRoleUI();
       goView('home');
     }
-  
+  let editingWallId = null;
+
+function ensureDefault2027WallPosts() {
+  if (!appState.activities || appState.activities.length === 0) {
+    appState.activities = [
+      {
+        id: 2027001,
+        title: '2027: Año de la Restitución (Joel 2:21-27)',
+        date: '',
+        time: '',
+        place: 'Iglesia Fragmentos del Cielo',
+        desc: 'Palabra profética y lema oficial para nuestra casa en el 2027.',
+        img: 'https://driannysf-lang.github.io/fragmentos-del-cielo/1797883845931.jpg',
+        showOnHome: true,
+        priority: 1
+      },
+      {
+        id: 2027002,
+        title: 'Pilares 1 al 3 — Año de la Restitución',
+        date: '',
+        time: '',
+        place: 'Iglesia Fragmentos del Cielo',
+        desc: 'Alégrate, tu desierto termina y cielos abiertos de par en par.',
+        img: 'https://driannysf-lang.github.io/fragmentos-del-cielo/1797884141000.jpg',
+        showOnHome: true,
+        priority: 2
+      },
+      {
+        id: 2027003,
+        title: 'Pilares 4 al 7 — Año de la Restitución',
+        date: '',
+        time: '',
+        place: 'Iglesia Fragmentos del Cielo',
+        desc: 'Más allá de lo suficiente, restitución, alabanza y Su presencia en medio nuestro.',
+        img: 'https://driannysf-lang.github.io/fragmentos-del-cielo/1797884146279.jpg',
+        showOnHome: true,
+        priority: 2
+      }
+    ];
+  }
+}
+
+function isWallAdmin() {
+  const r = (currentRole || '').trim().toLowerCase();
+  return r.includes('principales') || r.includes('responsable');
+}
+
+function closeHomeWall() {
+  const wall = document.getElementById('home-wall-screen');
+  if (wall) wall.style.display = 'none';
+}
+
+function openHomeWall() {
+  const wall = document.getElementById('home-wall-screen');
+  if (wall) wall.style.display = 'block';
+  renderHomeWall();
+}
+
+function saveWallPost() {
+  const title = (document.getElementById('wall-title')?.value || '').trim();
+  if (!title) { alert('Escribe un título para la publicación.'); return; }
+
+  if (!appState.activities) appState.activities = [];
+  const postData = {
+    id: editingWallId || Date.now(),
+    title,
+    date: document.getElementById('wall-date')?.value || '',
+    time: document.getElementById('wall-time')?.value || '',
+    place: (document.getElementById('wall-place')?.value || '').trim(),
+    desc: (document.getElementById('wall-desc')?.value || '').trim(),
+    img: (document.getElementById('wall-img')?.value || '').trim(),
+    showOnHome: !!document.getElementById('wall-show-home')?.checked,
+    priority: Number(document.getElementById('wall-priority')?.value || 2)
+  };
+
+  if (editingWallId) {
+    const idx = appState.activities.findIndex(a => a.id === editingWallId);
+    if (idx !== -1) appState.activities[idx] = postData;
+    editingWallId = null;
+  } else {
+    appState.activities.unshift(postData);
+  }
+
+  if (typeof saveState === 'function') saveState();
+  ['wall-title', 'wall-date', 'wall-time', 'wall-place', 'wall-desc', 'wall-img'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('wall-show-home').checked = true;
+  document.getElementById('wall-priority').value = '2';
+  renderHomeWall();
+}
+
+function toggleWallHome(id) {
+  const item = (appState.activities || []).find(a => a.id === id);
+  if (!item) return;
+  item.showOnHome = !item.showOnHome;
+  if (typeof saveState === 'function') saveState();
+  renderHomeWall();
+}
+
+function deleteWallPost(id) {
+  if (!confirm('¿Seguro que deseas eliminar esta publicación?')) return;
+  appState.activities = (appState.activities || []).filter(a => a.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderHomeWall();
+}
+
+function renderHomeWall() {
+  ensureDefault2027WallPosts();
+  const listBox = document.getElementById('home-wall-list');
+  const adminForm = document.getElementById('wall-admin-form');
+  if (!listBox) return;
+
+  const canManage = isWallAdmin();
+  if (adminForm) adminForm.style.display = canManage ? 'block' : 'none';
+
+  let items = (appState.activities || []).slice();
+  if (!canManage) {
+    items = items.filter(a => a.showOnHome);
+  }
+
+  items.sort((a, b) => (a.priority || 2) - (b.priority || 2) || (b.id - a.id));
+
+  if (!items.length) {
+    listBox.innerHTML = `<div style="background:#fff; padding:18px; border-radius:12px; text-align:center; color:#64748b; font-size:13px;">No hay publicaciones destacadas por el momento.</div>`;
+    return;
+  }
+
+  listBox.innerHTML = items.map(a => `
+    <div style="background:#fff; border-radius:14px; overflow:hidden; border:1px solid ${a.priority === 1 ? '#f59e0b' : '#e2e8f0'}; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+      ${a.img ? `<img src="${a.img}" alt="${a.title}" style="width:100%; max-height:280px; object-fit:cover; display:block;">` : ''}
+      <div style="padding:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+          <span style="font-size:11px; font-weight:700; color:${a.priority === 1 ? '#b45309' : '#0369a1'};">
+            ${a.priority === 1 ? '⭐ DESTACADO' : '📅 ACTIVIDAD'}
+          </span>
+          ${canManage ? `<span style="font-size:11px; color:${a.showOnHome ? '#15803d' : '#64748b'}; font-weight:700;">${a.showOnHome ? 'Visible en Inicio' : 'Oculto en Inicio'}</span>` : ''}
+        </div>
+        <h3 style="margin:0 0 6px; font-size:16px; color:#0f2942;">${a.title}</h3>
+        ${(a.date || a.time || a.place) ? `<div style="font-size:12px; color:#475569; margin-bottom:6px;">${a.date ? '📆 ' + a.date : ''} ${a.time ? '⏰ ' + a.time : ''} ${a.place ? '<br>📍 ' + a.place : ''}</div>` : ''}
+        ${a.desc ? `<p style="margin:0; font-size:13px; color:#334155; line-height:1.4;">${a.desc}</p>` : ''}
+        ${canManage ? `
+          <div style="display:flex; gap:6px; margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+            <button type="button" onclick="toggleWallHome(${a.id})" style="flex:1; background:#e0f2fe; color:#0369a1; border:none; border-radius:8px; padding:6px; font-size:12px; font-weight:700; cursor:pointer;">${a.showOnHome ? 'Ocultar del Inicio' : 'Mostrar en Inicio'}</button>
+            <button type="button" onclick="deleteWallPost(${a.id})" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">Eliminar</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
   document.addEventListener('DOMContentLoaded', renderHomeWall);
   
 
