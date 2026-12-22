@@ -874,6 +874,7 @@ function renderTerritoriesPanel() {
          renderHomeGrid();
    renderLeadershipDirectory();
    renderCharts();
+      renderHomeWall();
     }
 
     function setRole(role) {
@@ -886,6 +887,9 @@ function renderTerritoriesPanel() {
       syncRoleUI();
       goView('home');
     }
+  
+  document.addEventListener('DOMContentLoaded', renderHomeWall);
+  
 
                 function renderHomeGrid() {
       const jesusIcon = appState.logoJesusEnvia
