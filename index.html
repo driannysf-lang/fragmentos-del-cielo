@@ -313,6 +313,37 @@
   </div>
 </div>
 
+  <!-- MODAL: DIFUSIÓN WHATSAPP SOLO A REGISTRADOS (SOLO ADMIN) -->
+<div id="wa-broadcast-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:99999; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:500px; margin:20px auto; background:#ffffff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">📢 Difusión WhatsApp</h3>
+      <button type="button" onclick="closeBroadcastModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+      <select id="wa-broadcast-role" onchange="renderBroadcastList()" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        <option value="all">Todos los registrados</option>
+        <option value="Pastores Principales">Pastores Principales</option>
+        <option value="Pastor de la Visión">Pastor de la Visión</option>
+        <option value="Pastor 12">Pastor 12</option>
+        <option value="Líder de Célula">Líder de Célula</option>
+        <option value="Timoteo / Co-pastor">Timoteo / Co-pastor</option>
+        <option value="Anfitrión">Anfitrión</option>
+        <option value="Miembro">Miembro</option>
+        <option value="Visita">Visita</option>
+      </select>
+
+      <textarea id="wa-broadcast-message" rows="4" oninput="renderBroadcastList()" placeholder="Escribe aquí el mensaje para los usuarios registrados... (Usa {nombre} si quieres personalizarlo)" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box; resize:vertical;"></textarea>
+
+      <button type="button" onclick="copyBroadcastNumbers()" style="width:100%; background:#0f2942; color:#fff; border:none; border-radius:8px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">📋 Copiar todos los números filtrados</button>
+    </div>
+
+    <div id="wa-broadcast-count" style="font-size:12px; font-weight:700; color:#334155; margin-bottom:8px;"></div>
+    <div id="wa-broadcast-list" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;"></div>
+  </div>
+</div>
+
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
     <div style="margin-top:10px;">
@@ -1397,6 +1428,7 @@ function renderRegisteredUsersList() {
           ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px;">💬 Escribir por WhatsApp</a>` : ''}
           <button type="button" onclick="deleteRegisteredUser(${u.id}, '${safeName}')" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">🗑️ Eliminar</button>
           <button type="button" onclick="openEditUserModal('${u.id || u.phone}')" style="background:#0369a1; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">✏️ Editar</button>
+          <button type="button" onclick="openBroadcastModal()" style="width:100%; text-align:left; background:#dcfce7; border:1px solid #86efac; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; color:#166534; margin-top:8px; cursor:pointer;">📢 Difusión WhatsApp</button>
         </div>
       </div>
     `;
@@ -2490,6 +2522,84 @@ function saveEditedUser() {
 
   closeEditUserModal();
   alert('Usuario actualizado correctamente.');
+}
+  function openBroadcastModal() {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) {
+    alert('Solo Pastores Principales pueden enviar difusiones.');
+    return;
+  }
+  const modal = document.getElementById('wa-broadcast-modal');
+  if (!modal) return;
+  renderBroadcastList();
+  modal.style.display = 'block';
+}
+
+function closeBroadcastModal() {
+  const modal = document.getElementById('wa-broadcast-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function getBroadcastFilteredUsers() {
+  const roleSel = document.getElementById('wa-broadcast-role');
+  const selectedRole = roleSel ? roleSel.value : 'all';
+  const users = Array.isArray(appState.registeredUsers) ? appState.registeredUsers : [];
+
+  return users.filter(u => {
+    const cleanPhone = String(u.phone || '').replace(/\D/g, '');
+    if (!cleanPhone) return false;
+    if (selectedRole === 'all') return true;
+    return (u.role || '') === selectedRole;
+  });
+}
+
+function renderBroadcastList() {
+  const list = document.getElementById('wa-broadcast-list');
+  const count = document.getElementById('wa-broadcast-count');
+  const msgInput = document.getElementById('wa-broadcast-message');
+  if (!list || !count) return;
+
+  const filtered = getBroadcastFilteredUsers();
+  const rawMsg = msgInput ? msgInput.value.trim() : '';
+  count.textContent = `Destinatarios registrados con teléfono: ${filtered.length}`;
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">No hay usuarios registrados con teléfono en este filtro.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(u => {
+    const cleanPhone = String(u.phone || '').replace(/\D/g, '');
+    const personalizedMsg = rawMsg
+      ? rawMsg.replace(/\{nombre\}/gi, u.name || 'hermano/a')
+      : `Hola ${u.name || 'hermano/a'}, te saludamos de Iglesia Fragmentos del Cielo.`;
+    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(personalizedMsg)}`;
+
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#0f2942;">${u.name || 'Sin nombre'}</div>
+          <div style="font-size:11px; color:#64748b;">${u.role || 'Miembro'} • ${u.phone}</div>
+        </div>
+        <a href="${waUrl}" target="_blank" style="background:#16a34a; color:#fff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700;">Enviar</a>
+      </div>
+    `;
+  }).join('');
+}
+
+function copyBroadcastNumbers() {
+  const filtered = getBroadcastFilteredUsers();
+  if (!filtered.length) {
+    alert('No hay números para copiar.');
+    return;
+  }
+  const numbers = filtered.map(u => String(u.phone || '').replace(/\D/g, '')).join(', ');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(numbers).then(() => {
+      alert(`Se copiaron ${filtered.length} número(s) al portapapeles.`);
+    });
+  } else {
+    prompt('Copia estos números:', numbers);
+  }
 }
 </script>
 </body>
