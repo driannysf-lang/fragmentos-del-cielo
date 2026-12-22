@@ -152,6 +152,7 @@
 
       <button type="button" onclick="saveWallPost()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-size:14px; font-weight:700; cursor:pointer;">Guardar Publicación</button>
       <button type="button" onclick="openRegisteredUsersModal()" style="width:100%; margin-top:8px; background:#0369a1; color:#fff; border:none; border-radius:10px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;">📋 Ver Lista de Registrados</button>
+      <button type="button" onclick="openActivitiesModal()" style="width:100%; text-align:left; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; color:#0f2942; margin-top:8px; cursor:pointer;">📅 Cartelera de Actividades</button>
     </div>
 
     <!-- Lista de publicaciones que aparecen en el inicio -->
@@ -214,6 +215,45 @@
     </div>
     <input type="search" id="reg-search-input" oninput="renderRegisteredUsersList()" placeholder="🔍 Buscar por nombre, teléfono o rol..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; margin-bottom:12px; box-sizing:border-box;">
     <div id="registered-users-list" style="display:flex; flex-direction:column; gap:10px; max-height:65vh; overflow-y:auto;"></div>
+  </div>
+</div>
+  
+<!-- MODAL: CARTELERA DE ACTIVIDADES (SEMANAL Y MENSUAL) -->
+<div id="activities-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:99998; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:520px; margin:16px auto; background:#ffffff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">📅 Cartelera de Actividades</h3>
+      <button type="button" onclick="closeActivitiesModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <!-- Filtros -->
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <button type="button" id="act-tab-all" onclick="setActivityFilter('all')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#0369a1; color:#fff; font-weight:700; font-size:12px; cursor:pointer;">Todas</button>
+      <button type="button" id="act-tab-weekly" onclick="setActivityFilter('semanal')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#e2e8f0; color:#334155; font-weight:700; font-size:12px; cursor:pointer;">Semanal</button>
+      <button type="button" id="act-tab-monthly" onclick="setActivityFilter('mensual')" style="flex:1; padding:8px; border:none; border-radius:8px; background:#e2e8f0; color:#334155; font-weight:700; font-size:12px; cursor:pointer;">Mensual</button>
+    </div>
+
+    <!-- Formulario para crear (Solo visible para Admin) -->
+    <div id="activity-admin-form" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
+      <div style="font-size:12px; font-weight:700; color:#0f2942; margin-bottom:8px;">➕ Nueva Actividad</div>
+      <input type="text" id="act-title" placeholder="Título (ej. Culto de Adoración)" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; margin-bottom:6px; box-sizing:border-box;">
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <select id="act-type" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff;">
+          <option value="semanal">Semanal</option>
+          <option value="mensual">Mensual</option>
+        </select>
+        <input type="date" id="act-date" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="time" id="act-time" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+        <input type="text" id="act-place" placeholder="Lugar / Dirección" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <textarea id="act-desc" rows="2" placeholder="Descripción breve (opcional)" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; margin-bottom:8px; box-sizing:border-box; resize:none;"></textarea>
+      <button type="button" onclick="addActivity()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:700; font-size:13px; cursor:pointer;">Guardar en Cartelera</button>
+    </div>
+
+    <!-- Lista de actividades -->
+    <div id="activities-list" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 </div>
 
@@ -2109,6 +2149,125 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
         navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
       }
     });
+  let currentActivityFilter = 'all';
+
+function openActivitiesModal() {
+  const modal = document.getElementById('activities-modal');
+  const adminForm = document.getElementById('activity-admin-form');
+  if (!modal) return;
+  if (adminForm) {
+    adminForm.style.display = (typeof isWallAdmin === 'function' && isWallAdmin()) ? 'block' : 'none';
+  }
+  renderActivitiesList();
+  modal.style.display = 'block';
+}
+
+function closeActivitiesModal() {
+  const modal = document.getElementById('activities-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function setActivityFilter(filter) {
+  currentActivityFilter = filter;
+  const map = { all: 'act-tab-all', semanal: 'act-tab-weekly', mensual: 'act-tab-monthly' };
+  Object.keys(map).forEach(k => {
+    const btn = document.getElementById(map[k]);
+    if (!btn) return;
+    if (k === filter) {
+      btn.style.background = '#0369a1';
+      btn.style.color = '#ffffff';
+    } else {
+      btn.style.background = '#e2e8f0';
+      btn.style.color = '#334155';
+    }
+  });
+  renderActivitiesList();
+}
+
+function addActivity() {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) return;
+  const title = (document.getElementById('act-title')?.value || '').trim();
+  const type = document.getElementById('act-type')?.value || 'semanal';
+  const date = document.getElementById('act-date')?.value || '';
+  const time = document.getElementById('act-time')?.value || '';
+  const place = (document.getElementById('act-place')?.value || '').trim();
+  const desc = (document.getElementById('act-desc')?.value || '').trim();
+
+  if (!title) {
+    alert('Por favor escribe el título de la actividad.');
+    return;
+  }
+
+  if (!appState.activities) appState.activities = [];
+  appState.activities.push({
+    id: Date.now(),
+    title, type, date, time, place, desc,
+    createdAt: new Date().toISOString()
+  });
+
+  if (typeof saveState === 'function') saveState();
+  document.getElementById('act-title').value = '';
+  document.getElementById('act-desc').value = '';
+  renderActivitiesList();
+}
+
+function deleteActivity(id) {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) return;
+  if (!confirm('¿Eliminar esta actividad de la cartelera?')) return;
+  appState.activities = (appState.activities || []).filter(a => a.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderActivitiesList();
+}
+
+function shareActivityWhatsApp(id) {
+  const act = (appState.activities || []).find(a => a.id === id);
+  if (!act) return;
+  const lines = [
+    `✨ *IGLESIA FRAGMENTOS DEL CIELO* ✨`,
+    `📅 *${act.title}* (${act.type === 'mensual' ? 'Actividad Mensual' : 'Actividad Semanal'})`,
+    act.date ? `🗓 Fecha: ${act.date}` : '',
+    act.time ? `⏰ Hora: ${act.time}` : '',
+    act.place ? `📍 Lugar: ${act.place}` : '',
+    act.desc ? `\n${act.desc}` : '',
+    `\n¡Te esperamos en casa! 🙌`
+  ].filter(Boolean).join('\n');
+
+  const url = `https://wa.me/?text=${encodeURIComponent(lines)}`;
+  window.open(url, '_blank');
+}
+
+function renderActivitiesList() {
+  const list = document.getElementById('activities-list');
+  if (!list) return;
+  const isAdmin = (typeof isWallAdmin === 'function' && isWallAdmin());
+  const all = (appState.activities || []).slice().reverse();
+  const filtered = currentActivityFilter === 'all'
+    ? all
+    : all.filter(a => a.type === currentActivityFilter);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; font-size:13px;">No hay actividades registradas en esta sección.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(a => `
+    <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="color:#0f2942; font-size:14px;">${a.title}</strong>
+        <span style="font-size:10px; text-transform:uppercase; background:${a.type === 'mensual' ? '#fef3c7' : '#e0f2fe'}; color:${a.type === 'mensual' ? '#b45309' : '#0369a1'}; padding:3px 8px; border-radius:99px; font-weight:700;">${a.type}</span>
+      </div>
+      <div style="font-size:12px; color:#334155; margin-top:6px; line-height:1.5;">
+        ${a.date ? `🗓 ${a.date}` : ''} ${a.time ? ` • ⏰ ${a.time}` : ''}
+        ${a.place ? `<br>📍 ${a.place}` : ''}
+        ${a.desc ? `<br><span style="color:#475569;">${a.desc}</span>` : ''}
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" onclick="shareActivityWhatsApp(${a.id})" style="background:#16a34a; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">📤 Compartir</button>
+        ${isAdmin ? `<button type="button" onclick="deleteActivity(${a.id})" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">🗑️ Eliminar</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
 </script>
 </body>
 </html>
