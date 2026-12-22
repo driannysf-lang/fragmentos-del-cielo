@@ -275,6 +275,43 @@
     <button type="button" onclick="shareMonthlyReportWhatsApp()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:700; font-size:13px; margin-top:14px; cursor:pointer;">📤 Enviar Reporte por WhatsApp</button>
   </div>
 </div>
+  
+<!-- MODAL: EDITAR USUARIO REGISTRADO (SOLO ADMIN) -->
+<div id="edit-user-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:99999; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:440px; margin:40px auto; background:#ffffff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">✏️ Editar Usuario</h3>
+      <button type="button" onclick="closeEditUserModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕</button>
+    </div>
+
+    <input type="hidden" id="edit-user-key">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label style="font-size:12px; font-weight:700; color:#334155;">Nombre completo</label>
+        <input type="text" id="edit-user-name" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:700; color:#334155;">Teléfono (WhatsApp)</label>
+        <input type="tel" id="edit-user-phone" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:700; color:#334155;">Rol / Ministerio</label>
+        <select id="edit-user-role" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+          <option value="Pastores Principales">Pastores Principales</option>
+          <option value="Pastor de la Visión">Pastor de la Visión</option>
+          <option value="Pastor 12">Pastor 12</option>
+          <option value="Líder de Célula">Líder de Célula</option>
+          <option value="Timoteo / Co-pastor">Timoteo / Co-pastor</option>
+          <option value="Anfitrión">Anfitrión</option>
+          <option value="Miembro">Miembro</option>
+          <option value="Visita">Visita</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" onclick="saveEditedUser()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:11px; font-weight:700; font-size:13px; margin-top:14px; cursor:pointer;">Guardar Cambios</button>
+  </div>
+</div>
 
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
@@ -1359,6 +1396,7 @@ function renderRegisteredUsersList() {
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
           ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px;">💬 Escribir por WhatsApp</a>` : ''}
           <button type="button" onclick="deleteRegisteredUser(${u.id}, '${safeName}')" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">🗑️ Eliminar</button>
+          <button type="button" onclick="openEditUserModal('${u.id || u.phone}')" style="background:#0369a1; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">✏️ Editar</button>
         </div>
       </div>
     `;
@@ -2404,6 +2442,54 @@ function shareMonthlyReportWhatsApp() {
   ].join('\n');
 
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+  function openEditUserModal(userKey) {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) {
+    alert('Solo Pastores Principales pueden editar usuarios.');
+    return;
+  }
+  const users = Array.isArray(appState.registeredUsers) ? appState.registeredUsers : [];
+  const u = users.find(x => String(x.id || x.phone) === String(userKey));
+  if (!u) return;
+
+  document.getElementById('edit-user-key').value = userKey;
+  document.getElementById('edit-user-name').value = u.name || '';
+  document.getElementById('edit-user-phone').value = u.phone || '';
+  document.getElementById('edit-user-role').value = u.role || 'Miembro';
+
+  document.getElementById('edit-user-modal').style.display = 'block';
+}
+
+function closeEditUserModal() {
+  const modal = document.getElementById('edit-user-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function saveEditedUser() {
+  const key = document.getElementById('edit-user-key').value;
+  const newName = document.getElementById('edit-user-name').value.trim();
+  const newPhone = document.getElementById('edit-user-phone').value.trim();
+  const newRole = document.getElementById('edit-user-role').value;
+
+  if (!newName || !newPhone) {
+    alert('El nombre y el teléfono son obligatorios.');
+    return;
+  }
+
+  const users = Array.isArray(appState.registeredUsers) ? appState.registeredUsers : [];
+  const idx = users.findIndex(x => String(x.id || x.phone) === String(key));
+  if (idx === -1) return;
+
+  users[idx].name = newName;
+  users[idx].phone = newPhone;
+  users[idx].role = newRole;
+
+  appState.registeredUsers = users;
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderRegisteredUsersList === 'function') renderRegisteredUsersList();
+
+  closeEditUserModal();
+  alert('Usuario actualizado correctamente.');
 }
 </script>
 </body>
