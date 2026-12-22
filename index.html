@@ -1152,7 +1152,6 @@ function checkFirstTimeRegistration() {
   }
 }
 
-function submitFirstTimeRegistration() {
 function normalizePhoneKey(phone) {
   const digits = (phone || '').replace(/\D/g, '');
   return digits.length > 10 ? digits.slice(-10) : digits;
