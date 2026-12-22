@@ -115,6 +115,48 @@
 </head>
 <body>
 <div class="app-shell">
+  
+<!-- MURO DE INICIO SELECTIVO -->
+<div id="home-wall-screen" style="background:#f1f5f9; padding:12px; min-height:100vh; box-sizing:border-box;">
+  <div style="max-width:520px; margin:0 auto;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:18px; color:#0f2942;">📌 Publicaciones Destacadas</h2>
+      <button type="button" onclick="closeHomeWall()" style="background:#0f2942; color:#fff; border:none; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer;">Ir al Menú →</button>
+    </div>
+
+    <!-- Formulario rápido visible solo para Pastores Principales / Responsable -->
+    <div id="wall-admin-form" style="display:none; background:#fff; border:1px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:14px;">
+      <div style="font-size:14px; font-weight:700; color:#0f2942; margin-bottom:8px;">+ Nueva Publicación / Actividad</div>
+      <input type="text" id="wall-title" placeholder="Título del evento o anuncio *" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; box-sizing:border-box; font-size:13px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <input type="date" id="wall-date" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+        <input type="time" id="wall-time" style="padding:9px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <input type="text" id="wall-place" placeholder="Lugar (ej. Templo Principal)" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; box-sizing:border-box; font-size:13px;">
+      <textarea id="wall-desc" rows="2" placeholder="Descripción breve del anuncio..." style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; box-sizing:border-box; font-size:13px;"></textarea>
+      <input type="text" id="wall-img" placeholder="URL de imagen o flyer (opcional)" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; box-sizing:border-box; font-size:13px;">
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:13px; color:#334155;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="wall-show-home" checked> <b>Mostrar en Inicio</b>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px;">
+          Prioridad:
+          <select id="wall-priority" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+            <option value="1">⭐ Fijado (Primero)</option>
+            <option value="2" selected>Normal</option>
+            <option value="3">Baja</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="button" onclick="saveWallPost()" style="width:100%; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-size:14px; font-weight:700; cursor:pointer;">Guardar Publicación</button>
+    </div>
+
+    <!-- Lista de publicaciones que aparecen en el inicio -->
+    <div id="home-wall-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+</div>
 
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
