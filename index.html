@@ -163,28 +163,47 @@
 <div id="user-register-screen" style="display:none; position:fixed; inset:0; z-index:10000; overflow-y:auto; background:#0f2942; padding:18px; box-sizing:border-box;">
   <div style="max-width:460px; margin:24px auto; background:#ffffff; border-radius:18px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
     <div style="text-align:center; margin-bottom:16px;">
+        <div style="text-align:center; margin-bottom:16px;">
       <div style="font-size:12px; font-weight:700; color:#0369a1; letter-spacing:1px;">IGLESIA FRAGMENTOS DEL CIELO</div>
       <h2 style="margin:6px 0 4px; font-size:21px; color:#0f2942;">¡Bienvenido a casa!</h2>
-      <p style="margin:0; font-size:13px; color:#475569;">Por favor regístrate una sola vez para ingresar a nuestra app.</p>
+      <p id="reg-subtitle" style="margin:0; font-size:13px; color:#475569;">Por favor regístrate una sola vez para ingresar a nuestra app.</p>
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <input type="text" id="reg-name" placeholder="Nombre y Apellido *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
-      <input type="tel" id="reg-phone" placeholder="Teléfono / WhatsApp *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
-      <select id="reg-role" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box; background:#fff;">
-        <option value="">¿Cuál es tu rol o visita? *</option>
-        <option value="Invitado / Visitante">Invitado / Visitante</option>
-        <option value="Miembro de la Iglesia">Miembro de la Iglesia</option>
-        <option value="Líder de Célula">Líder de Célula</option>
-        <option value="Pastor 12">Pastor 12</option>
-        <option value="Pastor de la Visión">Pastor de la Visión</option>
-      </select>
-      <input type="text" id="reg-leader" placeholder="¿Quién te invitó o cuál es tu líder? (opcional)" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+    <!-- VISTA 1: REGISTRO NUEVO -->
+    <div id="reg-new-box">
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="reg-name" placeholder="Nombre y Apellido *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+        <input type="tel" id="reg-phone" placeholder="Teléfono / WhatsApp *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+        <select id="reg-role" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box; background:#fff;">
+          <option value="">¿Cuál es tu rol o visita? *</option>
+          <option value="Invitado / Visitante">Invitado / Visitante</option>
+          <option value="Miembro de la Iglesia">Miembro de la Iglesia</option>
+          <option value="Líder de Célula">Líder de Célula</option>
+          <option value="Pastor 12">Pastor 12</option>
+          <option value="Pastor de la Visión">Pastor de la Visión</option>
+        </select>
+        <input type="text" id="reg-leader" placeholder="¿Quién te invitó o cuál es tu líder? (opcional)" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+      </div>
+
+      <button type="button" onclick="submitFirstTimeRegistration()" style="width:100%; margin-top:16px; background:#16a34a; color:#ffffff; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer;">Completar Registro y Entrar</button>
+
+      <div style="text-align:center; margin-top:12px;">
+        <button type="button" onclick="toggleRegMode('existing')" style="background:none; border:none; color:#0369a1; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer;">Ya soy miembro / Ya estoy registrado</button>
+      </div>
     </div>
 
-    <button type="button" onclick="submitFirstTimeRegistration()" style="width:100%; margin-top:16px; background:#16a34a; color:#ffffff; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer;">Completar Registro y Entrar</button>
-    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:10px;">Tus datos se guardarán de forma segura para brindarte una mejor atención.</div>
-  </div>
+    <!-- VISTA 2: YA SOY MIEMBRO -->
+    <div id="reg-existing-box" style="display:none;">
+      <input type="tel" id="reg-existing-phone" placeholder="Ingresa tu número de teléfono *" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; box-sizing:border-box;">
+      <button type="button" onclick="loginExistingMember()" style="width:100%; margin-top:14px; background:#0369a1; color:#ffffff; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer;">Verificar y Entrar</button>
+
+      <div style="text-align:center; margin-top:12px;">
+        <button type="button" onclick="toggleRegMode('new')" style="background:none; border:none; color:#475569; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer;">← Volver al registro nuevo</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; font-size:11px; color:#64748b; margin-top:12px;">Tus datos se guardarán de forma segura para brindarte una mejor atención.</div>
+</div>
 </div>
   
 <!-- MODAL: LISTA DE REGISTRADOS (SOLO ADMIN) -->
@@ -1134,6 +1153,55 @@ function checkFirstTimeRegistration() {
 }
 
 function submitFirstTimeRegistration() {
+function normalizePhoneKey(phone) {
+  const digits = (phone || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function toggleRegMode(mode) {
+  const newBox = document.getElementById('reg-new-box');
+  const existingBox = document.getElementById('reg-existing-box');
+  const subtitle = document.getElementById('reg-subtitle');
+  if (mode === 'existing') {
+    if (newBox) newBox.style.display = 'none';
+    if (existingBox) existingBox.style.display = 'block';
+    if (subtitle) subtitle.textContent = 'Ingresa tu número de teléfono registrado para entrar en este dispositivo.';
+  } else {
+    if (newBox) newBox.style.display = 'block';
+    if (existingBox) existingBox.style.display = 'none';
+    if (subtitle) subtitle.textContent = 'Por favor regístrate una sola vez para ingresar a nuestra app.';
+  }
+}
+
+function loginExistingMember() {
+  const inputPhone = (document.getElementById('reg-existing-phone')?.value || '').trim();
+  const key = normalizePhoneKey(inputPhone);
+  if (!key || key.length < 7) {
+    alert('Por favor ingresa un número de teléfono válido.');
+    return;
+  }
+
+  const users = appState.registeredUsers || [];
+  const found = users.find(u => normalizePhoneKey(u.phone) === key);
+
+  if (!found) {
+    alert('No encontramos ese número registrado. Por favor completa tu registro para ingresar.');
+    toggleRegMode('new');
+    const regPhone = document.getElementById('reg-phone');
+    if (regPhone) regPhone.value = inputPhone;
+    return;
+  }
+
+  localStorage.setItem('fdc_user_registered', 'true');
+  localStorage.setItem('fdc_user_name', found.name || '');
+
+  const regScreen = document.getElementById('user-register-screen');
+  if (regScreen) regScreen.style.display = 'none';
+
+  alert('¡Hola de nuevo, ' + (found.name || 'hermano/a') + '! Ya estabas registrado, bienvenido.');
+}
+
+function submitFirstTimeRegistration() {
   const name = (document.getElementById('reg-name')?.value || '').trim();
   const phone = (document.getElementById('reg-phone')?.value || '').trim();
   const role = (document.getElementById('reg-role')?.value || '').trim();
@@ -1141,6 +1209,19 @@ function submitFirstTimeRegistration() {
 
   if (!name || !phone || !role) {
     alert('Por favor completa Nombre, Teléfono y tu rol para continuar.');
+    return;
+  }
+
+  if (!appState.registeredUsers) appState.registeredUsers = [];
+  const key = normalizePhoneKey(phone);
+  const existing = appState.registeredUsers.find(u => normalizePhoneKey(u.phone) === key);
+
+  if (existing) {
+    localStorage.setItem('fdc_user_registered', 'true');
+    localStorage.setItem('fdc_user_name', existing.name || name);
+    const regScreen = document.getElementById('user-register-screen');
+    if (regScreen) regScreen.style.display = 'none';
+    alert('¡Hola de nuevo, ' + (existing.name || name) + '! Tu número ya estaba registrado, bienvenido.');
     return;
   }
 
@@ -1153,7 +1234,6 @@ function submitFirstTimeRegistration() {
     registeredAt: new Date().toISOString()
   };
 
-  if (!appState.registeredUsers) appState.registeredUsers = [];
   appState.registeredUsers.push(newMember);
   if (typeof saveState === 'function') saveState();
 
