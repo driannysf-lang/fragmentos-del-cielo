@@ -221,6 +221,7 @@
   <button type="button" onclick="openServidoresModal()" style="background:#f3e8ff; border:1px solid #d8b4fe; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#6b21a8; cursor:pointer;">🛡️ Servidores y Guardias</button>
   <button type="button" id="btn-sound-toggle" onclick="toggleSoundAlerts()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#334155; cursor:pointer;">🔔 Sonido: ON</button>
 </div>
+    <button type="button" onclick="exportBackupJSON()" style="width:100%; text-align:center; background:#0f2942; color:#fff; border:none; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; margin-bottom:10px; cursor:pointer;">💾 Descargar respaldo de datos (JSON)</button>
     <div id="registered-users-list" style="display:flex; flex-direction:column; gap:10px; max-height:65vh; overflow-y:auto;"></div>
   </div>
 </div>
@@ -2956,6 +2957,40 @@ function renderServidoresList() {
       </div>
     `;
   }).join('');
+}
+  /* ============================================================
+   SEGURIDAD: RESPALDO (EXPORTAR JSON) Y DETECTOR DE DUPLICADOS
+   ============================================================ */
+function exportBackupJSON() {
+  if (typeof isWallAdmin === 'function' && !isWallAdmin()) {
+    alert('Solo Pastores Principales pueden descargar respaldos.');
+    return;
+  }
+  try {
+    const fecha = new Date().toISOString().split('T')[0];
+    const dataStr = JSON.stringify(appState || {}, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'respaldo-fragmentos-del-cielo-' + fecha + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('No se pudo generar el respaldo: ' + e.message);
+  }
+}
+
+function isPhoneAlreadyRegistered(phone) {
+  const clean = String(phone || '').replace(/\D/g, '');
+  if (clean.length < 7) return false;
+  const users = (appState && appState.registeredUsers) || [];
+  return users.some(u => {
+    const existing = String(u.phone || '').replace(/\D/g, '');
+    return existing && (existing === clean || existing.endsWith(clean) || clean.endsWith(existing));
+  });
 }
 </script>
 </body>
