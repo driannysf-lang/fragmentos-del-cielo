@@ -215,6 +215,12 @@
     </div>
     <input type="search" id="reg-search-input" oninput="renderRegisteredUsersList()" placeholder="🔍 Buscar por nombre, teléfono o rol..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; margin-bottom:12px; box-sizing:border-box;">
     <button type="button" onclick="openBroadcastModal()" style="width:100%; text-align:left; background:#dcfce7; border:1px solid #86efac; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; color:#166534; margin-top:8px; margin-bottom:10px; cursor:pointer;">📢 Difusión WhatsApp</button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+  <button type="button" onclick="openConsolidacionModal()" style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#92400e; cursor:pointer;">🕊️ Consolidación (72h)</button>
+  <button type="button" onclick="openAsistenciaModal()" style="background:#e0f2fe; border:1px solid #7dd3fc; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#075985; cursor:pointer;">⛪ Asistencia Dominical</button>
+  <button type="button" onclick="openServidoresModal()" style="background:#f3e8ff; border:1px solid #d8b4fe; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#6b21a8; cursor:pointer;">🛡️ Servidores y Guardias</button>
+  <button type="button" id="btn-sound-toggle" onclick="toggleSoundAlerts()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#334155; cursor:pointer;">🔔 Sonido: ON</button>
+</div>
     <div id="registered-users-list" style="display:flex; flex-direction:column; gap:10px; max-height:65vh; overflow-y:auto;"></div>
   </div>
 </div>
@@ -342,6 +348,92 @@
 
     <div id="wa-broadcast-count" style="font-size:12px; font-weight:700; color:#334155; margin-bottom:8px;"></div>
     <div id="wa-broadcast-list" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;"></div>
+  </div>
+</div>
+<!-- ============================================================
+     MÓDULOS INTEGRADOS: CONSOLIDACIÓN 72H, ASISTENCIA Y SERVIDORES
+     ============================================================ -->
+
+<!-- 1. MODAL: CONSOLIDACIÓN (PRIMERAS 72 HORAS) -->
+<div id="consolidacion-modal" style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:99999; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:520px; margin:16px auto; background:#fff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">🕊️ Consolidación (72h)</h3>
+      <button type="button" onclick="closeConsolidacionModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="cons-name" placeholder="Nombre del nuevo convertido / visita" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="tel" id="cons-phone" placeholder="Teléfono / WhatsApp (ej. +58424...)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="text" id="cons-inviter" placeholder="¿Quién lo acercó a Jesús / a la iglesia?" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="text" id="cons-caller" placeholder="¿Quién hizo la llamada de 24h? (opcional)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="text" id="cons-visitors" placeholder="¿Quiénes lo visitaron? (opcional)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <button type="button" onclick="addConsolidacion()" style="background:#d97706; color:#fff; border:none; border-radius:8px; padding:9px; font-size:13px; font-weight:700; cursor:pointer;">+ Registrar en Consolidación</button>
+    </div>
+
+    <div id="consolidacion-list" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- 2. MODAL: ASISTENCIA DOMINICAL POR CÉLULA -->
+<div id="asistencia-modal" style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:99999; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:520px; margin:16px auto; background:#fff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">⛪ Asistencia Dominical</h3>
+      <button type="button" onclick="closeAsistenciaModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;">
+      <input type="date" id="asis-date" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="text" id="asis-cell" placeholder="Nombre de la célula / red" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="text" id="asis-member" placeholder="Nombre del miembro" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <div style="display:flex; gap:8px;">
+        <select id="asis-status" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+          <option value="Asistió">✅ Asistió</option>
+          <option value="Faltó">❌ Faltó (requiere seguimiento)</option>
+        </select>
+        <input type="text" id="asis-note" placeholder="Nota (viaje, salud...)" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+      </div>
+      <button type="button" onclick="addAsistencia()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:9px; font-size:13px; font-weight:700; cursor:pointer;">+ Guardar Asistencia</button>
+    </div>
+
+    <div id="asistencia-summary" style="font-size:12px; font-weight:700; color:#334155; margin-bottom:8px;"></div>
+    <div id="asistencia-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- 3. MODAL: SERVIDORES Y ROLES DE GUARDIA -->
+<div id="servidores-modal" style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:99999; overflow-y:auto; background:rgba(15,41,66,0.92); padding:16px; box-sizing:border-box;">
+  <div style="max-width:520px; margin:16px auto; background:#fff; border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">🛡️ Servidores y Guardias</h3>
+      <button type="button" onclick="closeServidoresModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer;">✕ Cerrar</button>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="serv-name" placeholder="Nombre del servidor" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <input type="tel" id="serv-phone" placeholder="Teléfono / WhatsApp" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; box-sizing:border-box;">
+      <select id="serv-area" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        <option value="Protocolo / Ujieres">Protocolo / Ujieres</option>
+        <option value="Alabanza">Alabanza</option>
+        <option value="Sonido / Multimedia">Sonido / Multimedia</option>
+        <option value="Infantil / Kids">Infantil / Kids</option>
+        <option value="Intercesión">Intercesión</option>
+        <option value="Logística / Limpieza">Logística / Limpieza</option>
+        <option value="Estacionamiento / Seguridad">Estacionamiento / Seguridad</option>
+      </select>
+      <div style="display:flex; gap:8px;">
+        <input type="date" id="serv-date" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        <select id="serv-status" style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+          <option value="Confirmado">✅ Confirmado</option>
+          <option value="Pendiente">⏳ Pendiente</option>
+          <option value="Reemplazo">🔄 Reemplazo</option>
+        </select>
+      </div>
+      <button type="button" onclick="addServidor()" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:9px; font-size:13px; font-weight:700; cursor:pointer;">+ Asignar Guardia</button>
+    </div>
+
+    <div id="servidores-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -2600,6 +2692,270 @@ function copyBroadcastNumbers() {
   } else {
     prompt('Copia estos números:', numbers);
   }
+}
+  /* ============================================================
+   4. NOTIFICACIÓN AUDIBLE (Web Audio API - sin archivos MP3)
+   ============================================================ */
+let soundAlertsEnabled = localStorage.getItem('fdc_sound_alerts') !== 'off';
+
+function updateSoundButtonUI() {
+  const btn = document.getElementById('btn-sound-toggle');
+  if (!btn) return;
+  btn.textContent = soundAlertsEnabled ? '🔔 Sonido: ON' : '🔕 Sonido: OFF';
+  btn.style.background = soundAlertsEnabled ? '#dcfce7' : '#f1f5f9';
+  btn.style.color = soundAlertsEnabled ? '#166534' : '#334155';
+}
+
+function toggleSoundAlerts() {
+  soundAlertsEnabled = !soundAlertsEnabled;
+  localStorage.setItem('fdc_sound_alerts', soundAlertsEnabled ? 'on' : 'off');
+  updateSoundButtonUI();
+  if (soundAlertsEnabled) playNotificationSound();
+}
+
+function playNotificationSound() {
+  if (!soundAlertsEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Nota Re5
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // Nota La5
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', updateSoundButtonUI);
+
+/* ============================================================
+   1. CONSOLIDACIÓN (PRIMERAS 72 HORAS)
+   ============================================================ */
+function openConsolidacionModal() {
+  const m = document.getElementById('consolidacion-modal');
+  if (!m) return;
+  renderConsolidacionList();
+  m.style.display = 'block';
+}
+function closeConsolidacionModal() {
+  const m = document.getElementById('consolidacion-modal');
+  if (m) m.style.display = 'none';
+}
+
+function addConsolidacion() {
+  const name = document.getElementById('cons-name').value.trim();
+  const phone = document.getElementById('cons-phone').value.trim();
+  const inviter = document.getElementById('cons-inviter').value.trim();
+  const caller = document.getElementById('cons-caller').value.trim();
+  const visitors = document.getElementById('cons-visitors').value.trim();
+  if (!name) return alert('Escribe el nombre de la persona.');
+
+  appState.consolidacion = appState.consolidacion || [];
+  appState.consolidacion.unshift({
+    id: 'cons_' + Date.now(),
+    name, phone, inviter, caller, visitors,
+    createdAt: Date.now()
+  });
+
+  if (typeof saveState === 'function') saveState();
+  playNotificationSound();
+  ['cons-name','cons-phone','cons-inviter','cons-caller','cons-visitors'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  renderConsolidacionList();
+}
+
+function deleteConsolidacion(id) {
+  if (!confirm('¿Eliminar este registro de Consolidación?')) return;
+  appState.consolidacion = (appState.consolidacion || []).filter(x => x.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderConsolidacionList();
+}
+
+function renderConsolidacionList() {
+  const list = document.getElementById('consolidacion-list');
+  if (!list) return;
+  const items = appState.consolidacion || [];
+  if (!items.length) {
+    list.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">Aún no hay personas en Consolidación.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(item => {
+    const hours = (Date.now() - (item.createdAt || Date.now())) / 3600000;
+    let badge = '🟢 En tiempo';
+    let badgeBg = '#dcfce7';
+    let badgeColor = '#166534';
+    if (hours > 72) {
+      badge = '🔴 Vencido (+72h)'; badgeBg = '#fee2e2'; badgeColor = '#991b1b';
+    } else if (hours >= 48) {
+      badge = '🟡 Por vencer (48-72h)'; badgeBg = '#fef3c7'; badgeColor = '#92400e';
+    }
+    const cleanPhone = String(item.phone || '').replace(/\D/g, '');
+    const waBtn = cleanPhone
+      ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hola ' + item.name + ', te saludamos de Iglesia Fragmentos del Cielo. ¡Qué bendición conocerte!')}" target="_blank" style="background:#16a34a; color:#fff; text-decoration:none; padding:5px 10px; border-radius:7px; font-size:11px; font-weight:700;">WhatsApp</a>`
+      : '';
+
+    return `
+      <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="color:#0f2942; font-size:13px;">${item.name}</strong>
+          <span style="background:${badgeBg}; color:${badgeColor}; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:700;">${badge}</span>
+        </div>
+        <div style="color:#334155; margin-top:4px;">
+          📞 ${item.phone || 'Sin teléfono'}<br>
+          🙏 <b>Acercó a Jesús:</b> ${item.inviter || 'No indicado'}<br>
+          ☎️ <b>Llamó (24h):</b> ${item.caller || 'Pendiente'}<br>
+          🏠 <b>Visitaron (72h):</b> ${item.visitors || 'Pendiente'}
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          ${waBtn}
+          <button type="button" onclick="deleteConsolidacion('${item.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:7px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+   2. ASISTENCIA DOMINICAL POR CÉLULA
+   ============================================================ */
+function openAsistenciaModal() {
+  const m = document.getElementById('asistencia-modal');
+  if (!m) return;
+  const d = document.getElementById('asis-date');
+  if (d && !d.value) d.value = new Date().toISOString().split('T')[0];
+  renderAsistenciaList();
+  m.style.display = 'block';
+}
+function closeAsistenciaModal() {
+  const m = document.getElementById('asistencia-modal');
+  if (m) m.style.display = 'none';
+}
+
+function addAsistencia() {
+  const date = document.getElementById('asis-date').value;
+  const cell = document.getElementById('asis-cell').value.trim();
+  const member = document.getElementById('asis-member').value.trim();
+  const status = document.getElementById('asis-status').value;
+  const note = document.getElementById('asis-note').value.trim();
+  if (!member) return alert('Escribe el nombre del miembro.');
+
+  appState.asistenciaDominical = appState.asistenciaDominical || [];
+  appState.asistenciaDominical.unshift({ id: 'as_' + Date.now(), date, cell, member, status, note });
+
+  if (typeof saveState === 'function') saveState();
+  if (status === 'Faltó') playNotificationSound();
+  document.getElementById('asis-member').value = '';
+  document.getElementById('asis-note').value = '';
+  renderAsistenciaList();
+}
+
+function deleteAsistencia(id) {
+  appState.asistenciaDominical = (appState.asistenciaDominical || []).filter(x => x.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderAsistenciaList();
+}
+
+function renderAsistenciaList() {
+  const list = document.getElementById('asistencia-list');
+  const sum = document.getElementById('asistencia-summary');
+  if (!list || !sum) return;
+  const items = appState.asistenciaDominical || [];
+  const presentes = items.filter(x => x.status === 'Asistió').length;
+  const ausentes = items.filter(x => x.status === 'Faltó').length;
+  sum.textContent = `Total: ${items.length} • ✅ Asistieron: ${presentes} • ❌ Faltaron (alerta): ${ausentes}`;
+
+  if (!items.length) {
+    list.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">No hay registros de asistencia dominical.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(x => `
+    <div style="border:1px solid #e2e8f0; border-radius:10px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
+      <div>
+        <strong style="color:#0f2942;">${x.member}</strong> <span style="color:#64748b;">(${x.cell || 'Sin célula'})</span><br>
+        <span style="color:${x.status === 'Asistió' ? '#166534' : '#991b1b'}; font-weight:700;">${x.status === 'Asistió' ? '✅ Asistió' : '❌ Faltó'}</span> • ${x.date || ''} ${x.note ? '• ' + x.note : ''}
+      </div>
+      <button type="button" onclick="deleteAsistencia('${x.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">✕</button>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   3. SERVIDORES Y ROLES DE GUARDIA
+   ============================================================ */
+function openServidoresModal() {
+  const m = document.getElementById('servidores-modal');
+  if (!m) return;
+  const d = document.getElementById('serv-date');
+  if (d && !d.value) d.value = new Date().toISOString().split('T')[0];
+  renderServidoresList();
+  m.style.display = 'block';
+}
+function closeServidoresModal() {
+  const m = document.getElementById('servidores-modal');
+  if (m) m.style.display = 'none';
+}
+
+function addServidor() {
+  const name = document.getElementById('serv-name').value.trim();
+  const phone = document.getElementById('serv-phone').value.trim();
+  const area = document.getElementById('serv-area').value;
+  const date = document.getElementById('serv-date').value;
+  const status = document.getElementById('serv-status').value;
+  if (!name) return alert('Escribe el nombre del servidor.');
+
+  appState.servidoresGuardias = appState.servidoresGuardias || [];
+  appState.servidoresGuardias.unshift({ id: 'sv_' + Date.now(), name, phone, area, date, status });
+
+  if (typeof saveState === 'function') saveState();
+  playNotificationSound();
+  document.getElementById('serv-name').value = '';
+  document.getElementById('serv-phone').value = '';
+  renderServidoresList();
+}
+
+function deleteServidor(id) {
+  appState.servidoresGuardias = (appState.servidoresGuardias || []).filter(x => x.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderServidoresList();
+}
+
+function renderServidoresList() {
+  const list = document.getElementById('servidores-list');
+  if (!list) return;
+  const items = appState.servidoresGuardias || [];
+  if (!items.length) {
+    list.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">No hay turnos de guardia asignados.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(x => {
+    const cleanPhone = String(x.phone || '').replace(/\D/g, '');
+    const waBtn = cleanPhone
+      ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hola ' + x.name + ', te recordamos tu guardia de servicio en ' + x.area + ' para el día ' + (x.date || '') + '. Iglesia Fragmentos del Cielo.')}" target="_blank" style="background:#16a34a; color:#fff; text-decoration:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700;">WA</a>`
+      : '';
+    return `
+      <div style="border:1px solid #e2e8f0; border-radius:10px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
+        <div>
+          <strong style="color:#0f2942;">${x.name}</strong> • <span style="color:#6b21a8; font-weight:700;">${x.area}</span><br>
+          ${x.date || ''} • ${x.status}
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${waBtn}
+          <button type="button" onclick="deleteServidor('${x.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 </script>
 </body>
