@@ -1454,6 +1454,10 @@ function submitFirstTimeRegistration() {
     leader,
     registeredAt: new Date().toISOString()
   };
+  if (typeof isPhoneAlreadyRegistered === 'function' && isPhoneAlreadyRegistered(phone)) {
+  alert('Este número de teléfono ya está registrado. Si necesitas actualizar tus datos, comunícate con un administrador.');
+  return;
+  }
 
   appState.registeredUsers.push(newMember);
   if (typeof saveState === 'function') saveState();
