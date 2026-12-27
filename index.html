@@ -2079,15 +2079,17 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
         `).join('');
       }
 
-      const repBox = document.getElementById('recent-reports-list');
-      if (repBox) {
-        repBox.innerHTML = reports.length ? reports.slice(0, 12).map(r => `
-          <div style="padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
-            <strong>${r.cell}</strong> (${r.territory}) — <span style="color:#64748b;">${r.date || ''}</span><br/>
-            Asistencia: <strong>${r.attendance}</strong> | Almas: <strong>${r.souls}</strong> | Consolidadas: <strong>${r.consolidated}</strong> | Nuevas: <strong>${r.news}</strong>
-          </div>
-        `).join('') : '<div style="font-size:12px; color:#64748b;">Aún no hay reportes semanales registrados.</div>';
-      }
+        const repBox = document.getElementById('recent-reports-list');
+  if (repBox) {
+    repBox.innerHTML = reports.length ? reports.slice(0, 12).map((r, i) => `
+      <div style="padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <strong>${r.cell}</strong> (${r.territory}) — <span style="color:#64748b;">${r.date || ''}</span><br>
+          Asistencia: <strong>${r.attendance}</strong> | Almas: <strong>${r.souls || 0}</strong> | Consolidadas: <strong>${r.consolidated || 0}</strong> | Nuevas: <strong>${r.newPeople || 0}</strong>
+        </div>
+        <button type="button" onclick="deleteWeeklyReport(${i})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:4px 8px; font-size:12px; font-weight:bold; cursor:pointer;">🗑 Eliminar</button>
+      </div>
+    `).join('') : '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">No hay reportes semanales recibidos.</div>';
   }
   
   function sendVisionReinforcement() {
@@ -2096,6 +2098,14 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
     if (!msg) return;
     appState.visionFeed.unshift(`[${target}] ${msg}`);
     document.getElementById('vision-msg').value = '';
+    saveState();
+    renderLists();
+  }
+
+      function deleteWeeklyReport(index) {
+  if (!confirm('¿Eliminar este reporte semanal? Los totales se recalcularán automáticamente.')) return;
+  if (appState.reports && appState.reports.length > index) {
+    appState.reports.splice(index, 1);
     saveState();
     renderLists();
   }
