@@ -378,7 +378,7 @@
 </div>
 
   <!-- 1B. MODAL: VISITANTES POR PRIMERA VEZ -->
-<div id="visitors-modal" style="display:none; position:fixed; inset:0; background:rgba(15,41,66,0.75); z-index:9999; overflow-y:auto; padding:12px;">
+<div id="visitors-modal" style="display:none; position:fixed; inset:0; background:rgba(15,41,66,0.75); z-index:10050; overflow-y:auto; padding:12px;">
   <div style="max-width:520px; margin:16px auto; background:#ffffff; border-radius:16px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.25);">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
       <h3 style="margin:0; font-size:17px; color:#0f2942;">👋 Visitantes por Primera Vez</h3>
@@ -2805,15 +2805,6 @@ function deleteConsolidacion(id) {
   renderConsolidacionList();
 }
 
-function renderConsolidacionList() {
-  const list = document.getElementById('consolidacion-list');
-  if (!list) return;
-  const items = appState.consolidacion || [];
-  if (!items.length) {
-    list.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">Aún no hay personas en Consolidación.</div>';
-    return;
-  }
-
   function openVisitorsModal() {
   const modal = document.getElementById('visitors-modal');
   if (!modal) return;
@@ -2879,7 +2870,7 @@ function deleteVisitor(id) {
   renderVisitorsList();
 }
 
-function renderVisitorsList() {
+  function renderVisitorsList() {
   const container = document.getElementById('visitors-list');
   if (!container) return;
   const list = appState.visitors || [];
@@ -2903,6 +2894,15 @@ function renderVisitorsList() {
   }).join('');
 }
 
+  function renderConsolidacionList() {
+  const list = document.getElementById('consolidacion-list');
+  if (!list) return;
+  const items = appState.consolidacion || [];
+  if (!items.length) {
+    list.innerHTML = '<div style="text-align:center; color:#64748b; padding:12px;">No hay registros en Consolidación.</div>';
+    return;
+  }
+    
   list.innerHTML = items.map(item => {
     const hours = (Date.now() - (item.createdAt || Date.now())) / 3600000;
     let badge = '🟢 En tiempo';
