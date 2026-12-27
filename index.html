@@ -220,6 +220,7 @@
   <button type="button" onclick="openAsistenciaModal()" style="background:#e0f2fe; border:1px solid #7dd3fc; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#075985; cursor:pointer;">⛪ Asistencia Dominical</button>
   <button type="button" onclick="openServidoresModal()" style="background:#f3e8ff; border:1px solid #d8b4fe; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#6b21a8; cursor:pointer;">🛡️ Servidores y Guardias</button>
   <button type="button" id="btn-sound-toggle" onclick="toggleSoundAlerts()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:9px 8px; font-size:12px; font-weight:700; color:#334155; cursor:pointer;">🔔 Sonido: ON</button>
+  <button type="button" onclick="openVisitorsModal()" style="padding:8px 12px; border-radius:8px; background:#0369a1; color:#fff; border:none; font-weight:bold; cursor:pointer;">👋 Visitantes</button>
 </div>
     <button type="button" onclick="exportBackupJSON()" style="width:100%; text-align:center; background:#0f2942; color:#fff; border:none; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; margin-bottom:10px; cursor:pointer;">💾 Descargar respaldo de datos (JSON)</button>
     <div id="registered-users-list" style="display:flex; flex-direction:column; gap:10px; max-height:65vh; overflow-y:auto;"></div>
@@ -373,6 +374,26 @@
     </div>
 
     <div id="consolidacion-list" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+  <!-- 1B. MODAL: VISITANTES POR PRIMERA VEZ -->
+<div id="visitors-modal" style="display:none; position:fixed; inset:0; background:rgba(15,41,66,0.75); z-index:9999; overflow-y:auto; padding:12px;">
+  <div style="max-width:520px; margin:16px auto; background:#ffffff; border-radius:16px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.25);">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; color:#0f2942;">👋 Visitantes por Primera Vez</h3>
+      <button type="button" onclick="closeVisitorsModal()" style="background:#f1f5f9; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="vis-name" placeholder="Nombre y Apellido *" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+      <input type="tel" id="vis-phone" placeholder="Teléfono / WhatsApp" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+      <input type="text" id="vis-inviter" placeholder="¿Quién lo invitó?" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+      <input type="text" id="vis-note" placeholder="Petición de oración o nota (opcional)" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+      <button type="button" onclick="addVisitor()" style="background:#0369a1; color:#ffffff; border:none; border-radius:8px; padding:11px; font-weight:bold; font-size:14px; cursor:pointer;">+ Registrar Visitante (Enviar a Consolidación)</button>
+    </div>
+
+    <div id="visitors-list" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
 
@@ -2792,6 +2813,95 @@ function renderConsolidacionList() {
     list.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; padding:12px;">Aún no hay personas en Consolidación.</div>';
     return;
   }
+
+  function openVisitorsModal() {
+  const modal = document.getElementById('visitors-modal');
+  if (!modal) return;
+  renderVisitorsList();
+  modal.style.display = 'block';
+}
+
+function closeVisitorsModal() {
+  const modal = document.getElementById('visitors-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function addVisitor() {
+  const name = document.getElementById('vis-name').value.trim();
+  const phone = document.getElementById('vis-phone').value.trim();
+  const inviter = document.getElementById('vis-inviter').value.trim();
+  const note = document.getElementById('vis-note').value.trim();
+  if (!name) return alert('Escribe el nombre del visitante.');
+
+  const now = Date.now();
+  const visitorId = 'vis_' + now;
+
+  // 1. Guarda en la lista en vivo de Visitantes
+  appState.visitors = appState.visitors || [];
+  appState.visitors.unshift({
+    id: visitorId,
+    name,
+    phone,
+    inviter,
+    note,
+    createdAt: now
+  });
+
+  // 2. Alimenta automáticamente el módulo de Consolidación
+  appState.consolidacion = appState.consolidacion || [];
+  appState.consolidacion.unshift({
+    id: 'cons_' + now,
+    name,
+    phone,
+    inviter: inviter || 'Visitante 1ra vez',
+    caller: '',
+    visitors: note ? 'Nota: ' + note : '',
+    createdAt: now
+  });
+
+  if (typeof saveState === 'function') saveState();
+  if (typeof playNotificationSound === 'function') playNotificationSound();
+
+  ['vis-name', 'vis-phone', 'vis-inviter', 'vis-note'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  renderVisitorsList();
+  if (typeof renderConsolidacionList === 'function') renderConsolidacionList();
+  alert('¡Visitante registrado y enviado a Consolidación!');
+}
+
+function deleteVisitor(id) {
+  if (!confirm('¿Eliminar este visitante de la lista?')) return;
+  appState.visitors = (appState.visitors || []).filter(v => v.id !== id);
+  if (typeof saveState === 'function') saveState();
+  renderVisitorsList();
+}
+
+function renderVisitorsList() {
+  const container = document.getElementById('visitors-list');
+  if (!container) return;
+  const list = appState.visitors || [];
+  if (list.length === 0) {
+    container.innerHTML = '<div style="font-size:13px; color:#64748b; text-align:center; padding:8px;">Aún no hay visitantes registrados hoy.</div>';
+    return;
+  }
+  container.innerHTML = list.map(v => {
+    const fecha = new Date(v.createdAt).toLocaleDateString('es-VE', { day: '2-digit', month: 'short' });
+    return `
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0369a1; border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div style="font-size:13px; color:#0f2942;">
+          <strong>${v.name}</strong> <span style="color:#64748b; font-size:11px;">• ${fecha}</span><br>
+          ${v.phone ? `📞 ${v.phone}<br>` : ''}
+          ${v.inviter ? `<span style="color:#475569;">Invitado por: ${v.inviter}</span><br>` : ''}
+          ${v.note ? `<span style="color:#0369a1; font-size:12px;">📝 ${v.note}</span>` : ''}
+        </div>
+        <button type="button" onclick="deleteVisitor('${v.id}')" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer;">🗑</button>
+      </div>
+    `;
+  }).join('');
+}
 
   list.innerHTML = items.map(item => {
     const hours = (Date.now() - (item.createdAt || Date.now())) / 3600000;
