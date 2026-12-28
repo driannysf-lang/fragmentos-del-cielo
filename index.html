@@ -2092,7 +2092,6 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
     `).join('') : '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">No hay reportes semanales recibidos.</div>';
   }
     }
-    }
   
   function sendVisionReinforcement() {
     const target = document.getElementById('vision-target').value;
@@ -2112,14 +2111,6 @@ function deleteWeeklyReport(index) {
     renderLists();
   }
 }
-  
-      function deleteWeeklyReport(index) {
-  if (!confirm('¿Eliminar este reporte semanal? Los totales se recalcularán automáticamente.')) return;
-  if (appState.reports && appState.reports.length > index) {
-    appState.reports.splice(index, 1);
-    saveState();
-    renderLists();
-  }
 
   function quickCall(title) {
     appState.notices.unshift({ id: Date.now(), tag: 'Convocatoria Oficial', title, body: 'Convocado por los Pastores Principales. Favor confirmar asistencia con su Pastor 12.' });
