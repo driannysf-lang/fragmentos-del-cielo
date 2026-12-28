@@ -2079,7 +2079,7 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
         `).join('');
       }
 
-        const repBox = document.getElementById('recent-reports-list');
+          const repBox = document.getElementById('recent-reports-list');
   if (repBox) {
     repBox.innerHTML = reports.length ? reports.slice(0, 12).map((r, i) => `
       <div style="padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -2102,7 +2102,16 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
     saveState();
     renderLists();
   }
-
+  
+function deleteWeeklyReport(index) {
+  if (!confirm('¿Eliminar este reporte semanal? Los totales se recalcularán automáticamente.')) return;
+  if (appState.reports && appState.reports.length > index) {
+    appState.reports.splice(index, 1);
+    saveState();
+    renderLists();
+  }
+}
+  
       function deleteWeeklyReport(index) {
   if (!confirm('¿Eliminar este reporte semanal? Los totales se recalcularán automáticamente.')) return;
   if (appState.reports && appState.reports.length > index) {
