@@ -2068,7 +2068,9 @@ const canApprove = isPrincipal || roleNorm.includes('visión') || roleNorm.inclu
           }).join('');
         }
       }
-
+      
+  const memBox = document.getElementById('members-list');
+  if (memBox) {
         memBox.innerHTML = members.map((m, i) => `
     <div style="padding:8px 9px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px;">
       <div>
