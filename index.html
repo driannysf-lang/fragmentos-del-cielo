@@ -1193,6 +1193,14 @@ function renderTerritoriesPanel() {
       if (drawerRole) drawerRole.textContent = currentRole;
       if (topBadge) topBadge.textContent = currentRole;
 
+     const activeView = document.querySelector('.view-section.active');
+    if (!activeView) {
+    if (currentRole === 'Pastores Principales') goView('gobierno');
+    else if (currentRole === 'Pastor de la Visión' || currentRole === 'Pastor 12') goView('cartelera');
+    else if (currentRole === 'Líder de Célula') goView('celulas');
+    else goView('home');
+  }
+      
       const btnLogin = document.getElementById('btn-open-login');
       const btnLogout = document.getElementById('btn-logout-role');
       if (btnLogin) btnLogin.style.display = isPublic ? 'inline-block' : 'none';
