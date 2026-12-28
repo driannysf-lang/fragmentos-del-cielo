@@ -2162,6 +2162,26 @@ function deleteMember(index) {
     saveState();
     renderLists();
   }
+  function editNomination(index) {
+  if (!appState.nominations || appState.nominations[index] === undefined) return;
+  const current = appState.nominations[index];
+  const updated = prompt('Modificar nombramiento:', current);
+  if (updated !== null && updated.trim() !== '') {
+    appState.nominations[index] = updated.trim();
+    saveState();
+    renderLists();
+  }
+}
+
+function deleteNomination(index) {
+  if (!confirm('¿Eliminar este nombramiento de la lista?')) return;
+  if (appState.nominations && appState.nominations.length > index) {
+    appState.nominations.splice(index, 1);
+    saveState();
+    renderLists();
+  }
+}
+
       function sendMatutinoPrayer() {
       const name = (document.getElementById('matutino-name').value || 'Anónimo').trim();
       const text = (document.getElementById('matutino-text').value || '').trim();
@@ -2234,8 +2254,21 @@ function deleteMember(index) {
       const vFeed = document.getElementById('vision-feed');
       if (vFeed) vFeed.innerHTML = (appState.visionFeed || []).map(x => `<div style="padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:12px;">${x}</div>`).join('');
 
-      const nList = document.getElementById('nom-list');
-      if (nList) nList.innerHTML = (appState.nominations || []).map(x => `<div style="padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:12px;">${x}</div>`).join('');
+        const nomBox = document.getElementById('nom-list');
+  if (nomBox) {
+    const noms = appState.nominations || [];
+    nomBox.innerHTML = noms.length
+      ? noms.map((n, i) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #e2e8f0;">
+            <span>${n}</span>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" onclick="editNomination(${i})" style="background:#e0f2fe; color:#0369a1; border:none; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:bold; cursor:pointer;">✏️</button>
+              <button type="button" onclick="deleteNomination(${i})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:4px 8px; font-size:11px; font-weight:bold; cursor:pointer;">🗑</button>
+            </div>
+          </div>
+        `).join('')
+      : '<span style="color:#64748b;">Aún no hay nombramientos ratificados.</span>';
+  }
 
       const prayersHtml = (appState.prayers || []).length
         ? (appState.prayers || []).map(x => `<div style="padding:7px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; margin-bottom:6px; font-size:12px;">${x}</div>`).join('')
