@@ -1835,32 +1835,64 @@ document.addEventListener('DOMContentLoaded', checkFirstTimeRegistration);
     }
 
     function renderBirthdays() {
-      renderLeadershipDirectory();
-      const sel = document.getElementById('bday-month-select');
-      const list = document.getElementById('bday-list');
-      if (!sel || !list) return;
-      const month = sel.value;
-      const leaders = appState.leaders || [];
-      const matches = leaders.filter(l => l.dob && l.dob.split('-')[1] === month)
-        .sort((a, b) => parseInt(a.dob.split('-')[2], 10) - parseInt(b.dob.split('-')[2], 10));
+  renderLeadershipDirectory();
+  const sel = document.getElementById('bday-month-select');
+  const roleFilterEl = document.getElementById('bday-role-filter');
+  const list = document.getElementById('bday-list');
+  if (!sel || !list) return;
 
-      if (!matches.length) {
-        list.innerHTML = '<div style="font-size:12px; color:#64748b;">No hay cumpleaños de liderazgo registrados para este mes.</div>';
-        return;
+  const month = sel.value;
+  const roleFilter = roleFilterEl ? roleFilterEl.value : 'ALL';
+
+  const leaders = (appState.leaders || []).map(l => ({
+    name: l.name || 'Sin nombre',
+    role: l.role || 'Líder',
+    date: l.dob || ''
+  }));
+
+  const registered = (appState.registeredUsers || []).map(u => ({
+    name: u.name || 'Sin nombre',
+    role: u.role || 'Miembro',
+    date: u.birthDate || u.dob || ''
+  }));
+
+  const allPeople = [...leaders, ...registered];
+
+  const matches = allPeople
+    .filter(p => {
+      if (!p.date || !p.date.includes('-')) return false;
+      const parts = p.date.split('-');
+      if (parts[1] !== month) return false;
+
+      if (roleFilter === 'ALL') return true;
+      if (roleFilter === 'JOVENES') {
+        const age = typeof calcAge === 'function' ? calcAge(p.date) : null;
+        return age !== null && age >= 12 && age <= 30;
       }
-      list.innerHTML = matches.map(l => {
-        const day = l.dob.split('-')[2];
-        return `
-          <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #f1f5f9;">
-            <div class="avatar-circle">${day}</div>
-            <div>
-              <div style="font-size:13px; font-weight:800; color:#0f172a;">${l.name}</div>
-              <div style="font-size:11px; color:#0284c7;">${l.role}${l.territory ? ' • ' + l.territory : ''}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      return (p.role || '').toLowerCase() === roleFilter.toLowerCase();
+    })
+    .sort((a, b) => parseInt(a.date.split('-')[2], 10) - parseInt(b.date.split('-')[2], 10));
+
+  if (!matches.length) {
+    list.innerHTML = '<div style="font-size:12px; color:#64748b; padding:6px 0;">No hay cumpleañeros registrados para este mes y filtro.</div>';
+    return;
   }
+
+  list.innerHTML = matches.map(p => {
+    const day = p.date.split('-')[2];
+    const age = typeof calcAge === 'function' ? calcAge(p.date) : null;
+    const ageLabel = age !== null ? ` · ${age} años` : '';
+    return `
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #f1f5f9;">
+        <div class="avatar-circle">${day}</div>
+        <div>
+          <div style="font-size:13px; font-weight:800; color:#0f2942;">${p.name}</div>
+          <div style="font-size:11px; color:#0284c7;">${p.role}${ageLabel}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
   function addBirthday() {
     const name = document.getElementById('bday-name').value.trim();
