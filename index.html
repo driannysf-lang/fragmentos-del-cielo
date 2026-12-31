@@ -1052,6 +1052,26 @@
           <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
         </select>
       </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+  <select id="bday-role-filter" onchange="renderBirthdays()" style="flex:1; min-width:150px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; background:#fff; color:#0f172a;">
+    <option value="ALL">Todos los roles</option>
+    <option value="LEADERS">Solo Líderes y Pastores</option>
+    <option value="Líder de Célula">Líder de Célula</option>
+    <option value="Pastor 12">Pastor 12</option>
+    <option value="Pastor de la Visión">Pastor de la Visión</option>
+    <option value="Pastores Principales">Pastores Principales</option>
+    <option value="Miembro de la Iglesia">Miembro de la Iglesia</option>
+    <option value="Invitado / Visitante">Invitado / Visitante</option>
+  </select>
+
+  <select id="bday-age-filter" onchange="renderBirthdays()" style="flex:1; min-width:150px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; background:#fff; color:#0f172a;">
+    <option value="ALL">Todas las edades</option>
+    <option value="0-12">0 a 12 años</option>
+    <option value="13-28">13 a 28 años</option>
+    <option value="29-50">29 a 50 años</option>
+    <option value="51-100">51 a 100 años</option>
+  </select>
+</div>
       <div style="font-size:11px; color:#64748b; margin-bottom:8px;">Alimentado automáticamente desde el registro oficial de liderazgo.</div>
       <div id="bday-list"></div>
     </div>
@@ -2087,27 +2107,39 @@ document.addEventListener('DOMContentLoaded', checkFirstTimeRegistration);
 
     function renderBirthdays() {
   renderLeadershipDirectory();
-  const sel = document.getElementById('bday-month-select');
+    const sel = document.getElementById('bday-month-select');
   const roleFilterEl = document.getElementById('bday-role-filter');
+  const ageFilterEl = document.getElementById('bday-age-filter');
   const list = document.getElementById('bday-list');
   if (!sel || !list) return;
 
   const month = sel.value;
   const roleFilter = roleFilterEl ? roleFilterEl.value : 'ALL';
+  const ageFilter = ageFilterEl ? ageFilterEl.value : 'ALL';
 
   const leaders = (appState.leaders || []).map(l => ({
     name: l.name || 'Sin nombre',
     role: l.role || 'Líder',
+    phone: l.phone || '',
     date: l.dob || ''
   }));
 
   const registered = (appState.registeredUsers || []).map(u => ({
     name: u.name || 'Sin nombre',
     role: u.role || 'Miembro',
+    phone: u.phone || '',
     date: u.birthDate || u.dob || ''
   }));
 
-  const allPeople = [...leaders, ...registered];
+  // Unificar ambos formularios sin duplicados
+  const mapaUnico = new Map();
+  [...leaders, ...registered].forEach(p => {
+    const clave = (p.phone || p.name || '').trim().toLowerCase();
+    if (clave && !mapaUnico.has(clave)) {
+      mapaUnico.set(clave, p);
+    }
+  });
+  const allPeople = Array.from(mapaUnico.values());
 
   const matches = allPeople
     .filter(p => {
@@ -2115,13 +2147,27 @@ document.addEventListener('DOMContentLoaded', checkFirstTimeRegistration);
       const parts = p.date.split('-');
       if (parts[1] !== month) return false;
 
-      if (roleFilter === 'ALL') return true;
-      if (roleFilter === 'JOVENES') {
-        const age = typeof calcAge === 'function' ? calcAge(p.date) : null;
-        return age !== null && age >= 12 && age <= 30;
+      // 1. Filtro por Rol
+      const role = (p.role || '').trim();
+      if (roleFilter === 'LEADERS') {
+        if (!/líder|lider|pastor/i.test(role)) return false;
+      } else if (roleFilter !== 'ALL' && role.toLowerCase() !== roleFilter.toLowerCase()) {
+        return false;
       }
-      return (p.role || '').toLowerCase() === roleFilter.toLowerCase();
+
+      // 2. Filtro por Rango de Edad
+      if (ageFilter !== 'ALL') {
+        const age = typeof calcAge === 'function' ? calcAge(p.date) : null;
+        if (age === null || age === undefined || isNaN(age)) return false;
+        if (ageFilter === '0-12' && (age < 0 || age > 12)) return false;
+        if (ageFilter === '13-28' && (age < 13 || age > 28)) return false;
+        if (ageFilter === '29-50' && (age < 29 || age > 50)) return false;
+        if (ageFilter === '51-100' && (age < 51 || age > 100)) return false;
+      }
+
+      return true;
     })
+
     .sort((a, b) => parseInt(a.date.split('-')[2], 10) - parseInt(b.date.split('-')[2], 10));
 
   if (!matches.length) {
