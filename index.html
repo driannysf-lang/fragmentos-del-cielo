@@ -3795,28 +3795,45 @@ function isPhoneAlreadyRegistered(phone) {
     input.accept = 'image/*';
     input.style.display = 'none';
     input.onchange = function(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        if (window.FDC_STORIES && window.FDC_STORIES[window.storyIdx || 0]) {
-          const i = window.storyIdx || 0;
-          window.FDC_STORIES[i].image = dataUrl;
-          window.FDC_STORIES[i].isGradient = false;
-          const bg = document.getElementById('fdc-story-bg');
-          if (bg) bg.style.backgroundImage = `url('${dataUrl}')`;
-          try {
-            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
-            current[i] = dataUrl;
-            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
-          } catch (err) {
-            alert('La imagen es muy pesada para guardarse en este dispositivo. Usa una más liviana.');
-          }
-        }
-      };
-      reader.readAsDataURL(file);
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 720; // Tamaño ideal para pantalla de teléfono y muy liviano
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+      const i = window.storyIdx || 0;
+      if (window.FDC_STORIES && window.FDC_STORIES[i]) {
+        window.FDC_STORIES[i].image = dataUrl;
+        window.FDC_STORIES[i].isGradient = false;
+      }
+      const bg = document.getElementById('fdc-story-bg');
+      if (bg) {
+        bg.style.backgroundImage = `url('${dataUrl}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center';
+      }
+      try {
+        const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
+        current[i] = dataUrl;
+        localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+        alert('✅ Imagen guardada en este dispositivo.');
+      } catch (err) {
+        alert('No se pudo guardar: memoria del navegador llena.');
+      }
     };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 
     const btn = document.createElement('button');
     btn.id = 'fdc-story-upload-btn';
