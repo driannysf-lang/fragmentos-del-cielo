@@ -4731,21 +4731,20 @@ function isPhoneAlreadyRegistered(phone) {
     function insertarLogoRCA() {
       if (document.getElementById('fdc-logo-rca')) return;
 
-      // Buscar el bloque que contiene el texto real de la RCA
-      const elementos = Array.from(document.querySelectorAll('p, div, span, h3, h4, h5'));
-      const textoRCA = elementos.find(
-        el =>
-          el.children.length === 0 &&
-          /iglesia reformada de am[eé]rica\s*\(rca\)/i.test((el.textContent || '').trim())
-      );
+      // Buscar la tarjeta exacta que contiene el texto de la RCA (aunque tenga íconos o negritas adentro)
+      const candidatos = Array.from(document.querySelectorAll('div, p, section, article'));
+      const textoRCA = candidatos.filter(el => {
+        const t = (el.innerText || '').trim();
+        return /iglesia reformada de am[eé]rica/i.test(t) && t.length < 180;
+      }).pop(); // .pop() toma el contenedor más pequeño y exacto
+
       if (!textoRCA) return;
 
-      // Copiar el tamaño exacto de la foto de los pastores de cobertura (Apóstoles Fernando y Mildian Fuentes)
-      const refImg =
-        Array.from(document.querySelectorAll('img')).find(img => {
-          const cont = img.closest('div, section, article');
-          return cont && /fernando|mildian|mirov|nuestra cobertura/i.test(cont.innerText || '');
-        }) || document.querySelector('img');
+      // Copiar el tamaño de la foto de los Apóstoles (Nuestra Cobertura)
+      const refImg = Array.from(document.querySelectorAll('img')).find(img => {
+        const r = img.getBoundingClientRect();
+        return r.width > 120 && r.height > 120 && !img.closest('#fdc-stories-overlay');
+      });
 
       let ancho = '100%';
       let alto = 'auto';
@@ -4754,17 +4753,15 @@ function isPhoneAlreadyRegistered(phone) {
       if (refImg) {
         const rect = refImg.getBoundingClientRect();
         const estilos = window.getComputedStyle(refImg);
-        if (rect.width > 0 && rect.height > 0) {
-          ancho = Math.round(rect.width) + 'px';
-          alto = Math.round(rect.height) + 'px';
-        }
+        ancho = Math.round(rect.width) + 'px';
+        alto = Math.round(rect.height) + 'px';
         if (estilos.borderRadius) radio = estilos.borderRadius;
       }
 
-      // Crear el contenedor y el logo usando el nombre exacto de GitHub ("logo RCA.png")
+      // Crear el contenedor y mostrar el logo exactamente debajo
       const contenedor = document.createElement('div');
       contenedor.id = 'fdc-logo-rca';
-      contenedor.style.cssText = 'display:flex; justify-content:center; align-items:center; margin:14px auto 6px auto; width:100%;';
+      contenedor.style.cssText = 'display:flex; justify-content:center; align-items:center; margin:14px auto 4px auto; width:100%;';
 
       const img = document.createElement('img');
       img.src = 'logo%20RCA.png';
@@ -4780,8 +4777,8 @@ function isPhoneAlreadyRegistered(phone) {
       textoRCA.insertAdjacentElement('afterend', contenedor);
     }
 
-    setTimeout(insertarLogoRCA, 500);
-    setInterval(insertarLogoRCA, 1200);
+    setTimeout(insertarLogoRCA, 400);
+    setInterval(insertarLogoRCA, 1000);
   })();
 </script>
 </body>
