@@ -4725,5 +4725,61 @@ function isPhoneAlreadyRegistered(phone) {
   setTimeout(fdcSyncStatsNow, 1000);
   setInterval(fdcSyncStatsNow, 2000);
 </script>
+  <script>
+  (function () {
+    function insertarLogoRCA() {
+      // Evitar duplicar el logo si ya fue insertado
+      if (document.getElementById('fdc-logo-rca')) return;
+
+      // Buscar el elemento que dice "Iglesia bajo el cuidado de la RCA"
+      const elementos = Array.from(document.querySelectorAll('p, div, span, h3, h4, h5'));
+      const textoRCA = elementos.find(
+        el => el.children.length === 0 && /iglesia bajo el cuidado de la rca/i.test((el.textContent || '').trim())
+      );
+      if (!textoRCA) return;
+
+      // Buscar las fotos de los pastores de cobertura para copiar su tamaño exacto
+      const seccion = textoRCA.closest('section, .card, .view, div') || document;
+      const refImg = seccion.querySelector('img') || document.querySelector('img[src*="pastor"], img[alt*="pastor" i]');
+
+      let ancho = '110px';
+      let alto = '110px';
+      let radio = '50%';
+
+      if (refImg) {
+        const rect = refImg.getBoundingClientRect();
+        const estilos = window.getComputedStyle(refImg);
+        if (rect.width > 0 && rect.height > 0) {
+          ancho = Math.round(rect.width) + 'px';
+          alto = Math.round(rect.height) + 'px';
+        } else {
+          if (estilos.width && estilos.width !== 'auto') ancho = estilos.width;
+          if (estilos.height && estilos.height !== 'auto') alto = estilos.height;
+        }
+        if (estilos.borderRadius) radio = estilos.borderRadius;
+      }
+
+      // Crear el contenedor centrado y la imagen del logo
+      const contenedor = document.createElement('div');
+      contenedor.id = 'fdc-logo-rca';
+      contenedor.style.cssText = 'display:flex; justify-content:center; align-items:center; margin:14px auto 8px auto;';
+
+      const img = document.createElement('img');
+      img.src = 'logo-rca.png'; // Si subes un JPG, cambia a 'logo-rca.jpg'
+      img.alt = 'Logo RCA';
+      img.style.width = ancho;
+      img.style.height = alto;
+      img.style.borderRadius = radio;
+      img.style.objectFit = 'contain';
+      img.style.display = 'block';
+
+      contenedor.appendChild(img);
+      textoRCA.insertAdjacentElement('afterend', contenedor);
+    }
+
+    setTimeout(insertarLogoRCA, 600);
+    setInterval(insertarLogoRCA, 1500);
+  })();
+</script>
 </body>
 </html>
