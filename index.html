@@ -380,6 +380,11 @@ aside.drawer {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
 }
+  /* Ocultar el título y texto debajo de los estados para que la imagen se vea limpia */
+#fdc-story-title,
+#fdc-story-text {
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -4311,11 +4316,112 @@ function isPhoneAlreadyRegistered(phone) {
             const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
             current[i] = dataUrl;
             localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
-          } catch (err) {}
+  /* === 4. SUBIDA DE FOTOS EN VIVO A FIREBASE + GUARDADO SEGURO === */
+  (function initStoriesLive() {
+    function getSavedLocal() {
+      try {
+        const raw = localStorage.getItem('fdc_custom_stories');
+        const arr = JSON.parse(raw || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function applyImgs(saved) {
+      if (!Array.isArray(saved)) return;
+      saved.forEach((imgData, idx) => {
+        if (imgData && typeof FDC_STORIES !== 'undefined' && FDC_STORIES[idx]) {
+          FDC_STORIES[idx].image = imgData;
+          FDC_STORIES[idx].isGradient = false;
+        }
+      });
+      const cur = (typeof storyIdx !== 'undefined' ? storyIdx : (window.storyIdx || 0));
+      const bg = document.getElementById('fdc-story-bg');
+      if (bg && saved[cur]) {
+        bg.style.backgroundImage = 'url("' + saved[cur] + '")';
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center';
+        bg.style.backgroundRepeat = 'no-repeat';
+      }
+    }
+
+    // 1. Cargar de inmediato las imágenes guardadas en este dispositivo
+    applyImgs(getSavedLocal());
+
+    // 2. Escuchar cambios en vivo desde Firebase (si está disponible)
+    if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+      try {
+        firebase.database().ref('fdc_stories').on('value', (snap) => {
+          const val = snap.val();
+          if (val) {
+            const arr = Array.isArray(val) ? val : Object.values(val);
+            applyImgs(arr);
+            try { localStorage.setItem('fdc_custom_stories', JSON.stringify(arr)); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    const header = document.querySelector('.fdc-story-header');
+    if (!header || document.getElementById('fdc-story-upload-btn')) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    input.onchange = function(ev) {
+      if (!fdcIsAdminNow()) {
+        alert('Solo Pastores Principales pueden cambiar las imágenes.');
+        return;
+      }
+      const file = ev.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Comprimir a un tamaño liviano para que SÍ se guarde en localStorage y Firebase
+          const canvas = document.createElement('canvas');
+          const maxW = 540;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+
+          const i = (typeof storyIdx !== 'undefined' ? storyIdx : (window.storyIdx || 0));
+
+          if (typeof FDC_STORIES !== 'undefined' && FDC_STORIES[i]) {
+            FDC_STORIES[i].image = dataUrl;
+            FDC_STORIES[i].isGradient = false;
+          }
+
+          const bg = document.getElementById('fdc-story-bg');
+          if (bg) {
+            bg.style.backgroundImage = 'url("' + dataUrl + '")';
+            bg.style.backgroundSize = 'cover';
+            bg.style.backgroundPosition = 'center';
+            bg.style.backgroundRepeat = 'no-repeat';
+          }
+
+          // Guardar en localStorage
+          try {
+            const current = getSavedLocal();
+            current[i] = dataUrl;
+            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+          } catch (err) {
+            alert('No se pudo guardar en el teléfono (almacenamiento lleno).');
+          }
+
+          // Guardar en Firebase
           if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
             firebase.database().ref('fdc_stories/' + i).set(dataUrl)
-              .then(() => alert('✅ Imagen publicada en vivo para todos los dispositivos.'))
-              .catch(err => alert('Error al subir a Firebase: ' + err.message));
+              .then(() => alert('✅ Imagen guardada y publicada en vivo.'))
+              .catch(err => alert('Guardada en tu teléfono, pero Firebase respondió: ' + err.message));
+          } else {
+            alert('✅ Imagen guardada en tu teléfono.');
           }
         };
         img.src = e.target.result;
@@ -4328,11 +4434,11 @@ function isPhoneAlreadyRegistered(phone) {
     btn.type = 'button';
     btn.className = 'fdc-story-skip';
     btn.style.marginRight = '6px';
-    btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+    btn.style.display = fdcIsAdminNow() ? 'inline-flex' : 'none';
     btn.textContent = '📷 Foto';
     btn.onclick = function(ev) {
       ev.stopPropagation();
-      if (fdcIsAdmin()) input.click();
+      if (fdcIsAdminNow()) input.click();
     };
 
     header.appendChild(input);
@@ -4340,7 +4446,7 @@ function isPhoneAlreadyRegistered(phone) {
     header.insertBefore(btn, skipBtn);
 
     setInterval(() => {
-      btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+      btn.style.display = fdcIsAdminNow() ? 'inline-flex' : 'none';
     }, 1000);
   })();
 
