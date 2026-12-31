@@ -4111,38 +4111,49 @@ function isPhoneAlreadyRegistered(phone) {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.style.display = 'none';
-    input.onchange = function(ev) {
-      if (!fdcIsAdmin()) {
-        alert('Solo Pastores Principales pueden cambiar las imágenes.');
-        return;
-      }
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 720;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-          const i = window.storyIdx || 0;
-          if (window.FDC_STORIES && window.FDC_STORIES[i]) {
-            window.FDC_STORIES[i].image = dataUrl;
-            window.FDC_STORIES[i].isGradient = false;
-          }
-          const bg = document.getElementById('fdc-story-bg');
-          if (bg) {
-            bg.style.backgroundImage = `url('${dataUrl}')`;
-            bg.style.backgroundSize = 'cover';
 <script>
+  /* === 1. FUNCIÓN PARA ABRIR LOS ESTADOS COMO PASTOR PRINCIPAL === */
+  function fdcOpenStoriesEditor() {
+    const overlay = document.getElementById('fdc-stories-overlay');
+    if (overlay) {
+      overlay.classList.remove('hidden-stories');
+      overlay.style.display = 'flex';
+      overlay.style.zIndex = '99999';
+      if (typeof window.initStories === 'function') window.initStories();
+    } else {
+      alert('No se encontró el contenedor de estados (fdc-stories-overlay).');
+    }
+  }
+
+  /* === 2. AGREGAR BOTÓN "📸 EDITAR ESTADOS" DENTRO DEL MENÚ (SOLO PASTORES) === */
+  function fdcInjectStoryAdminBtn() {
+    if (document.getElementById('fdc-admin-stories-btn')) return;
+    const drawer = document.getElementById('drawer');
+    if (!drawer) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-admin-stories-btn';
+    btn.type = 'button';
+    btn.textContent = '📸 Editar Estados (En Vivo)';
+    btn.style.cssText = 'width:100%; text-align:left; background:#0f2942; color:#fff; border:none; border-radius:8px; padding:11px 14px; font-weight:700; margin:8px 0; cursor:pointer; font-size:14px;';
+    btn.onclick = function() {
+      if (typeof toggleDrawer === 'function') toggleDrawer();
+      else {
+        drawer.classList.remove('open');
+        const bd = document.getElementById('drawer-backdrop');
+        if (bd) bd.classList.remove('open');
+      }
+      fdcOpenStoriesEditor();
+    };
+    drawer.appendChild(btn);
+  }
+  setTimeout(fdcInjectStoryAdminBtn, 800);
+
+  /* === 3. BARRA INFERIOR: RESPUESTA INMEDIATA AL TOQUE (CELULAR Y PC) === */
   document.addEventListener('click', function(ev) {
     const btn = ev.target.closest('#fdc-bottom-nav .fdc-nav-btn');
     if (!btn) return;
+    ev.preventDefault();
 
     document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -4150,34 +4161,36 @@ function isPhoneAlreadyRegistered(phone) {
     const txt = (btn.textContent || '').trim().toLowerCase();
 
     if (txt.includes('inicio')) {
-      const homeBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a'))
-        .find(el => /portada principal|inicio/i.test(el.textContent || ''));
-      if (homeBtn) homeBtn.click();
+      const splash = document.getElementById('splash-screen');
+      if (splash) splash.style.display = 'none';
+      const drawer = document.getElementById('drawer');
+      if (drawer) drawer.classList.remove('open');
+      const bd = document.getElementById('drawer-backdrop');
+      if (bd) bd.classList.remove('open');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } 
     else if (txt.includes('oración') || txt.includes('oracion')) {
-      const visibleForm = Array.from(document.querySelectorAll('textarea, form'))
-        .find(el => el.offsetParent !== null);
-      if (visibleForm) {
-        visibleForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const contactBtn = Array.from(document.querySelectorAll('#drawer button, .grid-menu button, .grid-menu div'))
+        .find(el => /cont[aá]ctanos|oraci[oó]n/i.test(el.textContent || ''));
+      if (contactBtn) {
+        contactBtn.click();
       } else {
-        const contactBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button, .grid-menu div'))
-          .find(el => /oraci[oó]n|petici[oó]n|cont[aá]ctanos/i.test(el.textContent || ''));
-        if (contactBtn) contactBtn.click();
+        const ta = document.querySelector('textarea, form');
+        if (ta) ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     } 
     else if (txt.includes('menú') || txt.includes('menu')) {
       const drawer = document.getElementById('drawer');
-      const backdrop = document.getElementById('drawer-backdrop');
+      const bd = document.getElementById('drawer-backdrop');
       if (typeof toggleDrawer === 'function') {
         toggleDrawer();
       } else if (drawer) {
         drawer.classList.toggle('open');
-        if (backdrop) backdrop.classList.toggle('open');
+        if (bd) bd.classList.toggle('open');
       }
     } 
     else if (txt.includes('nosotros')) {
-      const nosBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
+      const nosBtn = Array.from(document.querySelectorAll('#drawer button, .grid-menu button, .grid-menu div'))
         .find(el => /nosotros|qui[eé]nes somos/i.test(el.textContent || ''));
       if (nosBtn) nosBtn.click();
     }
