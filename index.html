@@ -4572,23 +4572,49 @@ function isPhoneAlreadyRegistered(phone) {
     }, 1000);
   })();
 
-  /* === 5. SINCRONIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS === */
+    /* === 5. SINCRONIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS (MEJORADO) === */
   function fdcSyncStatsNow() {
-    const users = (window.appState && Array.isArray(appState.registeredUsers)) ? appState.registeredUsers : [];
-    const total = users.length;
+    let total = 0;
+
+    // 1. Buscar directamente en appState (aunque esté declarado con let/const)
+    try {
+      if (typeof appState !== 'undefined' && appState) {
+        if (Array.isArray(appState.registeredUsers)) total = Math.max(total, appState.registeredUsers.length);
+        if (Array.isArray(appState.members)) total = Math.max(total, appState.members.length);
+        if (Array.isArray(appState.users)) total = Math.max(total, appState.users.length);
+      }
+    } catch (e) {}
+
+    // 2. Respaldo: buscar en localStorage si appState no lo expuso
+    if (total === 0) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || '';
+          if (/user|member|registr|fdc/i.test(k)) {
+            const val = JSON.parse(localStorage.getItem(k) || 'null');
+            if (Array.isArray(val) && val.length > total) total = val.length;
+            if (val && Array.isArray(val.registeredUsers) && val.registeredUsers.length > total) {
+              total = val.registeredUsers.length;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     if (total === 0) return;
 
+    // 3. Actualizar el número en la tarjeta "Total Miembros"
     const allEls = Array.from(document.querySelectorAll('div, span, p'));
     const labelEl = allEls.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
     if (labelEl && labelEl.parentElement) {
       const numEl = Array.from(labelEl.parentElement.children)
         .find(child => child !== labelEl && /^\d+$/.test((child.textContent || '').trim()));
-      if (numEl && parseInt(numEl.textContent, 10) < total) {
+      if (numEl && parseInt(numEl.textContent, 10) !== total) {
         numEl.textContent = String(total);
       }
     }
   }
-  setTimeout(fdcSyncStatsNow, 1500);
+  setTimeout(fdcSyncStatsNow, 1000);
   setInterval(fdcSyncStatsNow, 2000);
 </script>
 </body>
