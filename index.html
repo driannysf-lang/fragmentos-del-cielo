@@ -4005,21 +4005,46 @@ function isPhoneAlreadyRegistered(phone) {
     const nav = document.getElementById('fdc-bottom-nav');
     const track = document.getElementById('fdc-nav-track');
     if (!nav || !track) return;
-    if (!track.dataset.cloned) {
-      const originalHTML = track.innerHTML;
-      track.innerHTML = originalHTML + originalHTML + originalHTML;
-      track.dataset.cloned = '1';
-      const setWidth = track.scrollWidth / 3;
-      nav.scrollLeft = setWidth;
-      nav.addEventListener('scroll', () => {
-        if (nav.scrollLeft <= 5) {
-          nav.scrollLeft += setWidth;
-        } else if (nav.scrollLeft >= setWidth * 2 - 5) {
-          nav.scrollLeft -= setWidth;
-        }
-      });
+  /* === BARRA INFERIOR: RESPUESTA GARANTIZADA AL TOCAR === */
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target.closest('#fdc-bottom-nav .fdc-nav-btn');
+    if (!btn) return;
+
+    document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const txt = (btn.innerText || btn.textContent || '').trim().toLowerCase();
+
+    if (txt.includes('inicio')) {
+      const homeBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a'))
+        .find(el => /portada principal|inicio/i.test(el.textContent || ''));
+      if (homeBtn) homeBtn.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (txt.includes('oración') || txt.includes('oracion')) {
+      const visibleForm = Array.from(document.querySelectorAll('textarea, form'))
+        .find(el => el.offsetParent !== null);
+      if (visibleForm) {
+        visibleForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const target = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button, .grid-menu div'))
+          .find(el => /oraci[oó]n|petici[oó]n|cont[aá]ctanos/i.test(el.textContent || ''));
+        if (target) target.click();
+      }
+    } else if (txt.includes('menú') || txt.includes('menu')) {
+      const drawer = document.getElementById('drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (typeof toggleDrawer === 'function') {
+        toggleDrawer();
+      } else if (drawer) {
+        drawer.classList.toggle('open');
+        if (backdrop) backdrop.classList.toggle('open');
+      }
+    } else if (txt.includes('nosotros')) {
+      const nos = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
+        .find(el => /nosotros|qui[eé]nes somos/i.test(el.textContent || ''));
+      if (nos) nos.click();
     }
-  })();
+  });
 
   /* === 4. ANIMACIÓN AL DESLIZAR === */
   (function initScrollReveal() {
