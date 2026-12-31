@@ -3941,12 +3941,16 @@ function isPhoneAlreadyRegistered(phone) {
       input.click();
     };
 
-    header.appendChild(input);
-    const skipBtn = header.querySelector('.fdc-story-skip');
-    header.insertBefore(btn, skipBtn);
-  })();
+<script>
+  /* === 1. VERIFICAR SI ES PASTOR PRINCIPAL (SOLO ADMIN) === */
+  function fdcIsAdmin() {
+    const bodyText = document.body ? document.body.innerText : '';
+    const hasAdminBanner = /acceso:\s*pastores principales/i.test(bodyText);
+    const hasLogout = Boolean(Array.from(document.querySelectorAll('button')).find(b => /cerrar sesi[oó]n/i.test(b.textContent || '') && b.offsetParent !== null));
+    return hasAdminBanner && hasLogout;
+  }
 
-    /* Funciones reales para los 4 botones de la barra inferior */
+  /* === 2. BOTONES DE LA BARRA INFERIOR === */
   function fdcSetActiveNav(btn) {
     document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
@@ -3954,7 +3958,6 @@ function isPhoneAlreadyRegistered(phone) {
 
   function fdcOpenMenu(btn) {
     fdcSetActiveNav(btn);
-    // Busca el botón del menú hamburguesa o abre directamente el drawer
     const drawer = document.getElementById('drawer');
     const backdrop = document.getElementById('drawer-backdrop');
     if (typeof toggleDrawer === 'function') {
@@ -3962,9 +3965,6 @@ function isPhoneAlreadyRegistered(phone) {
     } else if (drawer) {
       drawer.classList.toggle('open');
       if (backdrop) backdrop.classList.toggle('open');
-    } else {
-      const m = document.querySelector('[onclick*="toggleDrawer"], [onclick*="Drawer"], [onclick*="Menu"]');
-      if (m) m.click();
     }
   }
 
@@ -3976,40 +3976,181 @@ function isPhoneAlreadyRegistered(phone) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-    function fdcGoOracion(btn) {
+  function fdcGoOracion(btn) {
     fdcSetActiveNav(btn);
-    // 1. Si el formulario de oración ya está visible en pantalla, baja directo a él
     const visibleTextarea = Array.from(document.querySelectorAll('textarea, form'))
       .find(el => el.offsetParent !== null);
     if (visibleTextarea) {
       visibleTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    // 2. Si está oculto, busca y toca el botón de Oración o Contáctanos
     const targetBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button, .grid-menu div'))
       .find(el => /oraci[oó]n|petici[oó]n|cont[aá]ctanos/i.test(el.textContent || '') && typeof el.click === 'function');
     if (targetBtn) {
       targetBtn.click();
     } else {
-      alert('Abre el botón "Contáctanos" en el menú principal para enviar tu petición de oración.');
+      fdcOpenMenu(btn);
     }
   }
 
   function fdcGoNosotros(btn) {
     fdcSetActiveNav(btn);
     const nosBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
-      .find(el => /nosotros|quiénes somos|quienes somos/i.test(el.textContent || ''));
+      .find(el => /nosotros|qui[eé]nes somos/i.test(el.textContent || ''));
     if (nosBtn) nosBtn.click();
   }
-      /* 3. ACTUALIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS DESDE REGISTRADOS */
+
+  /* === 3. CARRUSEL INFINITO EN LA BARRA INFERIOR === */
+  (function initInfiniteNav() {
+    const nav = document.getElementById('fdc-bottom-nav');
+    const track = document.getElementById('fdc-nav-track');
+    if (!nav || !track) return;
+    if (!track.dataset.cloned) {
+      const originalHTML = track.innerHTML;
+      track.innerHTML = originalHTML + originalHTML + originalHTML;
+      track.dataset.cloned = '1';
+      const setWidth = track.scrollWidth / 3;
+      nav.scrollLeft = setWidth;
+      nav.addEventListener('scroll', () => {
+        if (nav.scrollLeft <= 5) {
+          nav.scrollLeft += setWidth;
+        } else if (nav.scrollLeft >= setWidth * 2 - 5) {
+          nav.scrollLeft -= setWidth;
+        }
+      });
+    }
+  })();
+
+  /* === 4. ANIMACIÓN AL DESLIZAR === */
+  (function initScrollReveal() {
+    const targets = document.querySelectorAll('.grid-menu > *, .card, .panel');
+    targets.forEach(el => el.classList.add('fdc-reveal'));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('fdc-visible');
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(el => observer.observe(el));
+  })();
+
+  /* === 5. ESTADOS EN VIVO (BOTÓN SOLO PARA PASTORES PRINCIPALES) === */
+  (function initStoryUploader() {
+    function applyStoryImages(saved) {
+      if (!Array.isArray(saved) || !window.FDC_STORIES) return;
+      saved.forEach((imgData, idx) => {
+        if (imgData && window.FDC_STORIES[idx]) {
+          window.FDC_STORIES[idx].image = imgData;
+          window.FDC_STORIES[idx].isGradient = false;
+        }
+      });
+      const cur = window.storyIdx || 0;
+      const bg = document.getElementById('fdc-story-bg');
+      if (bg && saved[cur]) {
+        bg.style.backgroundImage = `url('${saved[cur]}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center';
+      }
+    }
+
+    try {
+      applyStoryImages(JSON.parse(localStorage.getItem('fdc_custom_stories') || 'null'));
+    } catch (e) {}
+
+    if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+      try {
+        firebase.database().ref('fdc_stories').on('value', (snap) => {
+          const val = snap.val();
+          if (val) {
+            const arr = Array.isArray(val) ? val : Object.values(val);
+            applyStoryImages(arr);
+            try { localStorage.setItem('fdc_custom_stories', JSON.stringify(arr)); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    const header = document.querySelector('.fdc-story-header');
+    if (!header || document.getElementById('fdc-story-upload-btn')) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    input.onchange = function(ev) {
+      if (!fdcIsAdmin()) {
+        alert('Solo Pastores Principales pueden cambiar las imágenes.');
+        return;
+      }
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          const i = window.storyIdx || 0;
+          if (window.FDC_STORIES && window.FDC_STORIES[i]) {
+            window.FDC_STORIES[i].image = dataUrl;
+            window.FDC_STORIES[i].isGradient = false;
+          }
+          const bg = document.getElementById('fdc-story-bg');
+          if (bg) {
+            bg.style.backgroundImage = `url('${dataUrl}')`;
+            bg.style.backgroundSize = 'cover';
+            bg.style.backgroundPosition = 'center';
+          }
+          try {
+            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
+            current[i] = dataUrl;
+            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+          } catch (err) {}
+          if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+            firebase.database().ref('fdc_stories/' + i).set(dataUrl)
+              .then(() => alert('✅ Imagen publicada en vivo para todos los dispositivos.'))
+              .catch(err => alert('Error al subir a Firebase: ' + err.message));
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-story-upload-btn';
+    btn.type = 'button';
+    btn.className = 'fdc-story-skip';
+    btn.style.marginRight = '6px';
+    btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+    btn.textContent = '📷 Foto';
+    btn.onclick = function(ev) {
+      ev.stopPropagation();
+      if (fdcIsAdmin()) input.click();
+    };
+
+    header.appendChild(input);
+    const skipBtn = header.querySelector('.fdc-story-skip');
+    header.insertBefore(btn, skipBtn);
+
+    // Ocultar o mostrar el botón automáticamente según si inició sesión
+    setInterval(() => {
+      btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+    }, 1000);
+  })();
+
+  /* === 6. SINCRONIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS === */
   function fdcSyncStatsWithRegistered() {
     const users = (window.appState && Array.isArray(appState.registeredUsers)) ? appState.registeredUsers : [];
     const total = users.length;
     if (total === 0) return;
 
-    // Busca la tarjeta de "Total Miembros" y reemplaza el 0 por el total real
-    const allCards = Array.from(document.querySelectorAll('div, span, p'));
-    const labelEl = allCards.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
+    const allEls = Array.from(document.querySelectorAll('div, span, p'));
+    const labelEl = allEls.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
     if (labelEl && labelEl.parentElement) {
       const numEl = Array.from(labelEl.parentElement.children)
         .find(child => child !== labelEl && /^\d+$/.test((child.textContent || '').trim()));
@@ -4018,10 +4159,8 @@ function isPhoneAlreadyRegistered(phone) {
       }
     }
   }
-
-  // Ejecutar al cargar y cada 2 segundos para mantenerlo actualizado tras sincronizar Firebase
   setTimeout(fdcSyncStatsWithRegistered, 1500);
-  setInterval(fdcSyncStatsWithRegistered, 2500);
-    </script>
+  setInterval(fdcSyncStatsWithRegistered, 2000);
+</script>
 </body>
 </html>
