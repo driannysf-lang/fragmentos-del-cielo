@@ -3121,7 +3121,8 @@ function saveEditedUser() {
   alert('Usuario actualizado correctamente.');
 }
   function openBroadcastModal() {
-  if (typeof isWallAdmin === 'function' && !isWallAdmin()) {
+    const isVision = /perfil activo:\s*pastor de la visi[oó]n/i.test(document.body.innerText || '');
+  if (!isWallAdmin() && !isVision) {
     alert('Solo Pastores Principales pueden enviar difusiones.');
     return;
   }
