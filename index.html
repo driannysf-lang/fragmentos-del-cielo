@@ -112,8 +112,259 @@
     .modal-overlay.open { display: flex; }
     .modal-card { background: white; border-radius: 18px; padding: 18px; width: 100%; max-width: 360px; }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --fdc-bg: #F4F7FC;
+    --fdc-card: #FFFFFF;
+    --fdc-primary: #0B63CE;
+    --fdc-primary-dark: #074799;
+    --fdc-text: #0F172A;
+    --fdc-muted: #64748B;
+    --fdc-border: #E2E8F0;
+    --fdc-success: #10B981;
+    --fdc-danger: #EF4444;
+    --fdc-radius: 18px;
+    --fdc-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--fdc-bg) !important;
+    color: var(--fdc-text);
+    padding-bottom: 84px !important; /* Espacio para la barra inferior */
+  }
+
+  /* Tarjetas modernas estilo app nativa */
+  .card, .panel, .box, section {
+    border-radius: var(--fdc-radius) !important;
+    box-shadow: var(--fdc-shadow) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    background: var(--fdc-card);
+  }
+
+  /* Botón principal con degradado azul celestial */
+  button.primary, .btn-primary {
+    background: linear-gradient(135deg, var(--fdc-primary), #2563EB) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(11, 99, 206, 0.25);
+  }
+
+  /* ======== ESTADOS TIPO WHATSAPP / INSTAGRAM (SPLASH STORIES) ======== */
+  #fdc-stories-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #020617;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  #fdc-stories-overlay.hidden-stories {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .fdc-story-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.35s ease;
+    z-index: 1;
+  }
+
+  .fdc-story-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(2,6,23,0.65) 0%, rgba(2,6,23,0.15) 35%, rgba(2,6,23,0.75) 100%);
+  }
+
+  .fdc-stories-top {
+    position: relative;
+    z-index: 3;
+    padding: 14px 14px 0;
+  }
+
+  .fdc-progress-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .fdc-progress-track {
+    flex: 1;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .fdc-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #FFFFFF;
+    border-radius: 99px;
+  }
+
+  .fdc-story-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+  }
+
+  .fdc-story-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+
+  .fdc-story-skip {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fdc-story-caption {
+    position: relative;
+    z-index: 3;
+    padding: 24px 20px 38px;
+    color: #fff;
+    text-align: center;
+  }
+
+  .fdc-story-caption h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.5);
+  }
+
+  .fdc-story-caption p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.45;
+  }
+
+  .fdc-story-tap-hint {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 8px 18px;
+    background: rgba(11, 99, 206, 0.9);
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    animation: pulseHint 1.6s infinite;
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* ======== BARRA DE NAVEGACIÓN INFERIOR FIJA ======== */
+  #fdc-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--fdc-border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 900;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05);
+  }
+
+  .fdc-nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fdc-muted);
+    cursor: pointer;
+    padding: 6px 12px;
+  }
+
+  .fdc-nav-btn.active {
+    color: var(--fdc-primary);
+  }
+
+  .fdc-nav-btn span.ico {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* Modo Solo Lectura para Pastor de la Visión */
+  body.fdc-readonly .btn-delete,
+  body.fdc-readonly .btn-edit,
+  body.fdc-readonly .btn-approve,
+  body.fdc-readonly [data-admin-only="true"] {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
+  <!-- ESTADOS TIPO WHATSAPP / INSTAGRAM -->
+<div id="fdc-stories-overlay" onclick="handleStoryTap(event)">
+  <div id="fdc-story-bg" class="fdc-story-bg"></div>
+
+  <div class="fdc-stories-top">
+    <div id="fdc-progress-row" class="fdc-progress-row"></div>
+    <div class="fdc-story-header">
+      <div class="fdc-story-brand">
+        <span>✨</span>
+        <span>Iglesia Fragmentos del Cielo</span>
+      </div>
+      <button type="button" class="fdc-story-skip" onclick="event.stopPropagation(); closeStories();">
+        Saltar
+      </button>
+    </div>
+  </div>
+
+  <div class="fdc-story-caption">
+    <h2 id="fdc-story-title"></h2>
+    <p id="fdc-story-text"></p>
+    <div id="fdc-story-end-hint" class="fdc-story-tap-hint" style="display:none;">
+      Toca cualquier parte para entrar
+    </div>
+  </div>
+</div>
 <div class="app-shell">
   
 <!-- MURO DE INICIO SELECTIVO -->
@@ -3235,6 +3486,159 @@ function isPhoneAlreadyRegistered(phone) {
     return existing && (existing === clean || existing.endsWith(clean) || clean.endsWith(existing));
   });
 }
+</script>
+<!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
+<nav id="fdc-bottom-nav" aria-label="Navegación principal">
+  <button type="button" class="fdc-nav-btn active" onclick="window.scrollTo({top:0, behavior:'smooth'});">
+    <span class="ico">🏠</span>
+    <span>Inicio</span>
+  </button>
+  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[id*=birth], [id*=cumple]')?.scrollIntoView({behavior:'smooth'});">
+    <span class="ico">🎂</span>
+    <span>Cumpleaños</span>
+  </button>
+  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[id*=prayer], [id*=oracion], form')?.scrollIntoView({behavior:'smooth'});">
+    <span class="ico">🙏</span>
+    <span>Oración</span>
+  </button>
+  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=Menu], .menu-btn, button')?.click();">
+    <span class="ico">☰</span>
+    <span>Menú</span>
+  </button>
+</nav>
+
+<script>
+  /* ======== 1. CONFIGURACIÓN DE ESTADOS (BIENVENIDA) ======== */
+  const FDC_STORIES = [
+    {
+      title: "2027: Tiempo de Restitución",
+      text: "Iglesia Fragmentos del Cielo — Una casa de fe, familia y propósito.",
+      image: "linear-gradient(135deg, #072A5E 0%, #0B63CE 55%, #1E40AF 100%)",
+      isGradient: true,
+      duration: 4500
+    },
+    {
+      title: "Conéctate y Consolida",
+      text: "Lleva el seguimiento de tus células, asistencia dominical y servidores en tiempo real.",
+      image: "linear-gradient(135deg, #0F172A 0%, #0369A1 60%, #0284C7 100%)",
+      isGradient: true,
+      duration: 4500
+    },
+    {
+      title: "¡Bienvenido a casa!",
+      text: "Toca en cualquier parte de la pantalla para ir al registro o al panel principal.",
+      image: "linear-gradient(135deg, #064E3B 0%, #0B63CE 100%)",
+      isGradient: true,
+      duration: 5000
+    }
+  ];
+
+  let storyIdx = 0;
+  let storyTimer = null;
+  let storyStart = 0;
+  let storyFinished = false;
+  let storyPaused = false;
+
+  function initStories() {
+    const row = document.getElementById('fdc-progress-row');
+    if (!row) return;
+    row.innerHTML = FDC_STORIES.map((_, i) =>
+      `<div class="fdc-progress-track"><div id="fdc-pf-${i}" class="fdc-progress-fill"></div></div>`
+    ).join('');
+    showStory(0);
+  }
+
+  function showStory(index) {
+    clearTimeout(storyTimer);
+    storyIdx = index;
+    const s = FDC_STORIES[index];
+    const bg = document.getElementById('fdc-story-bg');
+    const title = document.getElementById('fdc-story-title');
+    const text = document.getElementById('fdc-story-text');
+    const hint = document.getElementById('fdc-story-end-hint');
+
+    if (s.isGradient) {
+      bg.style.backgroundImage = s.image;
+    } else {
+      bg.style.backgroundImage = `url('${s.image}')`;
+    }
+
+    title.textContent = s.title;
+    text.textContent = s.text;
+
+    FDC_STORIES.forEach((_, i) => {
+      const fill = document.getElementById(`fdc-pf-${i}`);
+      if (!fill) return;
+      fill.style.transition = 'none';
+      if (i < index) {
+        fill.style.width = '100%';
+      } else {
+        fill.style.width = '0%';
+      }
+    });
+
+    const isLast = index === FDC_STORIES.length - 1;
+    hint.style.display = isLast ? 'inline-block' : 'none';
+    storyFinished = isLast;
+
+    requestAnimationFrame(() => {
+      const activeFill = document.getElementById(`fdc-pf-${index}`);
+      if (activeFill) {
+        activeFill.style.transition = `width ${s.duration}ms linear`;
+        activeFill.style.width = '100%';
+      }
+    });
+
+    storyTimer = setTimeout(() => {
+      if (index < FDC_STORIES.length - 1) {
+        showStory(index + 1);
+      } else {
+        // Se queda en el último estado esperando el toque del usuario
+        storyFinished = true;
+      }
+    }, s.duration);
+  }
+
+  function handleStoryTap(e) {
+    if (storyFinished) {
+      closeStories();
+      return;
+    }
+    const width = window.innerWidth;
+    if (e.clientX < width * 0.35) {
+      if (storyIdx > 0) showStory(storyIdx - 1);
+    } else {
+      if (storyIdx < FDC_STORIES.length - 1) {
+        showStory(storyIdx + 1);
+      } else {
+        closeStories();
+      }
+    }
+  }
+
+  function closeStories() {
+    clearTimeout(storyTimer);
+    const overlay = document.getElementById('fdc-stories-overlay');
+    if (overlay) overlay.classList.add('hidden-stories');
+  }
+
+  /* ======== 2. CONTROL DE PERMISOS (PASTOR DE LA VISIÓN = SOLO LECTURA) ======== */
+  window.applyFdcRolePermissions = function(roleName) {
+    const r = (roleName || '').trim().toLowerCase();
+    const isMainPastor = r.includes('pastores principales') || r.includes('pastor principal');
+    const isVisionPastor = r.includes('pastor de la visión') || r.includes('pastor de la vision');
+
+    window.fdcCanViewAll = isMainPastor || isVisionPastor;
+    window.fdcCanEditAll = isMainPastor;
+
+    if (isVisionPastor && !isMainPastor) {
+      document.body.classList.add('fdc-readonly');
+    } else {
+      document.body.classList.remove('fdc-readonly');
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', initStories);
 </script>
 </body>
 </html>
