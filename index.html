@@ -3834,7 +3834,7 @@ function isPhoneAlreadyRegistered(phone) {
     const skipBtn = header.querySelector('.fdc-story-skip');
     header.insertBefore(btn, skipBtn);
   })();
-</script>
+
     /* Funciones reales para los 4 botones de la barra inferior */
   function fdcSetActiveNav(btn) {
     document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
@@ -3883,5 +3883,6 @@ function isPhoneAlreadyRegistered(phone) {
       .find(el => /nosotros|quiénes somos|quienes somos/i.test(el.textContent || ''));
     if (nosBtn) nosBtn.click();
   }
+    </script>
 </body>
 </html>
