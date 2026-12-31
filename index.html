@@ -369,6 +369,17 @@
   opacity: 1;
   transform: translateY(0) scale(1);
 }
+  /* Espacio abajo para que la barra inferior NUNCA tape el menú ni la página */
+body {
+  padding-bottom: 84px !important;
+}
+#drawer,
+.drawer,
+aside.drawer {
+  padding-bottom: 110px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
 </style>
 </head>
 <body>
@@ -4128,64 +4139,49 @@ function isPhoneAlreadyRegistered(phone) {
           if (bg) {
             bg.style.backgroundImage = `url('${dataUrl}')`;
             bg.style.backgroundSize = 'cover';
-            bg.style.backgroundPosition = 'center';
-          }
-          try {
-            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
-            current[i] = dataUrl;
-            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
-          } catch (err) {}
-          if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
-            firebase.database().ref('fdc_stories/' + i).set(dataUrl)
-              .then(() => alert('✅ Imagen publicada en vivo para todos los dispositivos.'))
-              .catch(err => alert('Error al subir a Firebase: ' + err.message));
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
+<script>
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target.closest('#fdc-bottom-nav .fdc-nav-btn');
+    if (!btn) return;
 
-    const btn = document.createElement('button');
-    btn.id = 'fdc-story-upload-btn';
-    btn.type = 'button';
-    btn.className = 'fdc-story-skip';
-    btn.style.marginRight = '6px';
-    btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
-    btn.textContent = '📷 Foto';
-    btn.onclick = function(ev) {
-      ev.stopPropagation();
-      if (fdcIsAdmin()) input.click();
-    };
+    document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
 
-    header.appendChild(input);
-    const skipBtn = header.querySelector('.fdc-story-skip');
-    header.insertBefore(btn, skipBtn);
+    const txt = (btn.textContent || '').trim().toLowerCase();
 
-    // Ocultar o mostrar el botón automáticamente según si inició sesión
-    setInterval(() => {
-      btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
-    }, 1000);
-  })();
-
-  /* === 6. SINCRONIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS === */
-  function fdcSyncStatsWithRegistered() {
-    const users = (window.appState && Array.isArray(appState.registeredUsers)) ? appState.registeredUsers : [];
-    const total = users.length;
-    if (total === 0) return;
-
-    const allEls = Array.from(document.querySelectorAll('div, span, p'));
-    const labelEl = allEls.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
-    if (labelEl && labelEl.parentElement) {
-      const numEl = Array.from(labelEl.parentElement.children)
-        .find(child => child !== labelEl && /^\d+$/.test((child.textContent || '').trim()));
-      if (numEl && parseInt(numEl.textContent, 10) < total) {
-        numEl.textContent = String(total);
+    if (txt.includes('inicio')) {
+      const homeBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a'))
+        .find(el => /portada principal|inicio/i.test(el.textContent || ''));
+      if (homeBtn) homeBtn.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } 
+    else if (txt.includes('oración') || txt.includes('oracion')) {
+      const visibleForm = Array.from(document.querySelectorAll('textarea, form'))
+        .find(el => el.offsetParent !== null);
+      if (visibleForm) {
+        visibleForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const contactBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button, .grid-menu div'))
+          .find(el => /oraci[oó]n|petici[oó]n|cont[aá]ctanos/i.test(el.textContent || ''));
+        if (contactBtn) contactBtn.click();
       }
+    } 
+    else if (txt.includes('menú') || txt.includes('menu')) {
+      const drawer = document.getElementById('drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (typeof toggleDrawer === 'function') {
+        toggleDrawer();
+      } else if (drawer) {
+        drawer.classList.toggle('open');
+        if (backdrop) backdrop.classList.toggle('open');
+      }
+    } 
+    else if (txt.includes('nosotros')) {
+      const nosBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
+        .find(el => /nosotros|qui[eé]nes somos/i.test(el.textContent || ''));
+      if (nosBtn) nosBtn.click();
     }
-  }
-  setTimeout(fdcSyncStatsWithRegistered, 1500);
-  setInterval(fdcSyncStatsWithRegistered, 2000);
+  });
 </script>
 </body>
 </html>
