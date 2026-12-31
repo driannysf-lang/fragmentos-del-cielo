@@ -3539,15 +3539,15 @@ function isPhoneAlreadyRegistered(phone) {
     <span class="ico">🏠</span>
     <span>Inicio</span>
   </button>
-  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[id*=birth], [id*=cumple]')?.scrollIntoView({behavior:'smooth'});">
+  <button type="button" class="fdc-nav-btn" onclick="const b = document.getElementById('bday-list'); if(b){ b.scrollIntoView({behavior:'smooth', block:'center'}); } else { alert('Abre la sección de Cartelera o Servicios primero.'); }">
     <span class="ico">🎂</span>
     <span>Cumpleaños</span>
   </button>
-  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[id*=prayer], [id*=oracion], form')?.scrollIntoView({behavior:'smooth'});">
+  <button type="button" class="fdc-nav-btn" onclick="const f = document.querySelector('textarea, form'); if(f){ f.scrollIntoView({behavior:'smooth', block:'center'}); }">
     <span class="ico">🙏</span>
     <span>Oración</span>
   </button>
-  <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=Menu], .menu-btn, button')?.click();">
+  <button type="button" class="fdc-nav-btn" onclick="const m = document.querySelector('[onclick*=\"toggleMenu\"], [onclick*=\"Menu\"], button[aria-label*=\"Menú\"]') || document.querySelector('header button'); if(m){ m.click(); }">
     <span class="ico">☰</span>
     <span>Menú</span>
   </button>
@@ -3555,26 +3555,26 @@ function isPhoneAlreadyRegistered(phone) {
 
 <script>
   /* ======== 1. CONFIGURACIÓN DE ESTADOS (BIENVENIDA) ======== */
-  const FDC_STORIES = [
+    const FDC_STORIES = [
     {
       title: "2027: Tiempo de Restitución",
       text: "Iglesia Fragmentos del Cielo — Una casa de fe, familia y propósito.",
-      image: "linear-gradient(135deg, #072A5E 0%, #0B63CE 55%, #1E40AF 100%)",
-      isGradient: true,
+      image: "estado1.jpg",
+      isGradient: false,
       duration: 4500
     },
     {
       title: "Conéctate y Consolida",
       text: "Lleva el seguimiento de tus células, asistencia dominical y servidores en tiempo real.",
-      image: "linear-gradient(135deg, #0F172A 0%, #0369A1 60%, #0284C7 100%)",
-      isGradient: true,
+      image: "estado2.jpg",
+      isGradient: false,
       duration: 4500
     },
     {
       title: "¡Bienvenido a casa!",
       text: "Toca en cualquier parte de la pantalla para ir al registro o al panel principal.",
-      image: "linear-gradient(135deg, #064E3B 0%, #0B63CE 100%)",
-      isGradient: true,
+      image: "estado3.jpg",
+      isGradient: false,
       duration: 5000
     }
   ];
