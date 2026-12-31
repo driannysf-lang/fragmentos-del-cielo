@@ -337,6 +337,38 @@
   body.fdc-readonly [data-admin-only="true"] {
     display: none !important;
   }
+  /* Carrusel infinito en la barra inferior */
+#fdc-bottom-nav {
+  overflow-x: auto !important;
+  justify-content: flex-start !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: auto;
+}
+#fdc-bottom-nav::-webkit-scrollbar {
+  display: none;
+}
+.fdc-nav-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: max-content;
+}
+.fdc-nav-btn {
+  flex: 0 0 28vw;
+  min-width: 96px;
+}
+
+/* Animación: iconos y tarjetas aparecen suavemente al deslizar */
+.fdc-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.96);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.fdc-reveal.fdc-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
 </style>
 </head>
 <body>
@@ -741,6 +773,15 @@
     <button class="drawer-item" onclick="goView('home')">🏠 Portada Principal</button>
     <button type="button" onclick="toggleDrawer(false); openHomeWall();" style="display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:transparent; border:none; padding:12px 16px; font-size:15px; color:#0f2942; font-weight:600; cursor:pointer;">📌 Muro de Inicio</button>
 <button type="button" onclick="toggleDrawer(false); openRegisteredUsersModal();" style="display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:transparent; border:none; padding:12px 16px; font-size:15px; color:#0f2942; font-weight:600; cursor:pointer;">📋 Lista de Registrados</button>
+    <div style="padding-left: 22px; display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px;">
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="openBroadcastModal()">📢 Difusión WhatsApp</button>
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="openConsolidacionModal()">🕊️ Consolidación (72h)</button>
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="openAsistenciaModal()">⛪ Asistencia Dominical</button>
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="openServidoresModal()">🛡️ Servidores y Guardias</button>
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="toggleSound()">🔔 Sonido: ON/OFF</button>
+  <button type="button" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#334155;" onclick="openVisitorsModal()">👋 Visitantes</button>
+  <button type="button" data-admin-only="true" style="text-align:left; background:none; border:none; padding:7px 10px; font-size:13.5px; color:#0f172a; font-weight:600;" onclick="exportBackupJSON()">💾 Descargar respaldo (JSON)</button>
+</div>
     <button class="drawer-item" onclick="goView('cartelera')">📢 Cartelera, Horarios y Cumpleaños</button>
     <button type="button" class="nav-item" onclick="openActivitiesModal()" style="width:100%; text-align:left; background:none; border:none; padding:12px 16px; font-size:15px; font-weight:600; color:#0f2942; cursor:pointer; display:flex; align-items:center; gap:10px;">📅 Cartelera de Actividades</button>
     <button class="drawer-item" onclick="goView('celulas')">🕸️ Células y Discipulado G12</button>
@@ -3534,23 +3575,22 @@ function isPhoneAlreadyRegistered(phone) {
 }
 </script>
 <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
+<!-- BARRA INFERIOR SIN "CUMPLEAÑOS" Y CON DESPLAZAMIENTO INFINITO -->
 <nav id="fdc-bottom-nav" aria-label="Navegación principal">
-  <button type="button" class="fdc-nav-btn active" onclick="window.scrollTo({top:0, behavior:'smooth'});">
-    <span class="ico">🏠</span>
-    <span>Inicio</span>
-  </button>
-  <button type="button" class="fdc-nav-btn" onclick="const b = document.getElementById('bday-list'); if(b){ b.scrollIntoView({behavior:'smooth', block:'center'}); } else { alert('Abre la sección de Cartelera o Servicios primero.'); }">
-    <span class="ico">🎂</span>
-    <span>Cumpleaños</span>
-  </button>
-  <button type="button" class="fdc-nav-btn" onclick="const f = document.querySelector('textarea, form'); if(f){ f.scrollIntoView({behavior:'smooth', block:'center'}); }">
-    <span class="ico">🙏</span>
-    <span>Oración</span>
-  </button>
-  <button type="button" class="fdc-nav-btn" onclick="const m = document.querySelector('[onclick*=\"toggleMenu\"], [onclick*=\"Menu\"], button[aria-label*=\"Menú\"]') || document.querySelector('header button'); if(m){ m.click(); }">
-    <span class="ico">☰</span>
-    <span>Menú</span>
-  </button>
+  <div class="fdc-nav-track" id="fdc-nav-track">
+    <button type="button" class="fdc-nav-btn active" onclick="window.scrollTo({top:0, behavior:'smooth'});">
+      <span class="ico">🏠</span><span>Inicio</span>
+    </button>
+    <button type="button" class="fdc-nav-btn" onclick="const f = document.querySelector('textarea, form'); if(f) f.scrollIntoView({behavior:'smooth', block:'center'});">
+      <span class="ico">🙏</span><span>Oración</span>
+    </button>
+    <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=\"toggleMenu\"], [onclick*=\"Menu\"], button[aria-label*=\"Menú\"]')?.click();">
+      <span class="ico">☰</span><span>Menú</span>
+    </button>
+    <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=\"Nosotros\"], [onclick*=\"nosotros\"], [id*=\"nosotros\"]')?.click();">
+      <span class="ico">🕊️</span><span>Nosotros</span>
+    </button>
+  </div>
 </nav>
 
 <script>
@@ -3685,6 +3725,115 @@ function isPhoneAlreadyRegistered(phone) {
   };
 
   window.addEventListener('DOMContentLoaded', initStories);
+</script>
+  <script>
+  /* Carrusel infinito en la barra inferior */
+  (function initInfiniteNav() {
+    const nav = document.getElementById('fdc-bottom-nav');
+    const track = document.getElementById('fdc-nav-track');
+    if (!nav || !track) return;
+    const originalHTML = track.innerHTML;
+    track.innerHTML = originalHTML + originalHTML + originalHTML;
+    const setWidth = track.scrollWidth / 3;
+    nav.scrollLeft = setWidth;
+
+    nav.addEventListener('scroll', () => {
+      if (nav.scrollLeft <= 5) {
+        nav.scrollLeft += setWidth;
+      } else if (nav.scrollLeft >= setWidth * 2 - 5) {
+        nav.scrollLeft -= setWidth;
+      }
+    });
+  })();
+
+  /* Iconos y tarjetas aparecen al deslizar */
+  (function initScrollReveal() {
+    const targets = document.querySelectorAll('.grid-menu > *, .card, .panel');
+    targets.forEach(el => el.classList.add('fdc-reveal'));
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('fdc-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    targets.forEach(el => observer.observe(el));
+  })();
+
+  /* Al terminar los estados, abrir primero "Quiénes Somos" */
+  const _originalCloseStories = window.closeStories;
+  window.closeStories = function() {
+    if (typeof _originalCloseStories === 'function') _originalCloseStories();
+    setTimeout(() => {
+      const btnNosotros = Array.from(document.querySelectorAll('button, a, div'))
+        .find(el => /nosotros|quiénes somos|quienes somos/i.test(el.textContent || '') && el.onclick);
+      if (btnNosotros) btnNosotros.click();
+    }, 350);
+  };
+
+  /* Cambiar fotos de los estados desde la galería */
+  (function initStoryUploader() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('fdc_custom_stories') || 'null');
+      if (Array.isArray(saved) && window.FDC_STORIES) {
+        saved.forEach((imgData, idx) => {
+          if (imgData && window.FDC_STORIES[idx]) {
+            window.FDC_STORIES[idx].image = imgData;
+            window.FDC_STORIES[idx].isGradient = false;
+          }
+        });
+      }
+    } catch (e) {}
+
+    const header = document.querySelector('.fdc-story-header');
+    if (!header || document.getElementById('fdc-story-upload-btn')) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    input.onchange = function(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (window.FDC_STORIES && window.FDC_STORIES[window.storyIdx || 0]) {
+          const i = window.storyIdx || 0;
+          window.FDC_STORIES[i].image = dataUrl;
+          window.FDC_STORIES[i].isGradient = false;
+          const bg = document.getElementById('fdc-story-bg');
+          if (bg) bg.style.backgroundImage = `url('${dataUrl}')`;
+          try {
+            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
+            current[i] = dataUrl;
+            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+          } catch (err) {
+            alert('La imagen es muy pesada para guardarse en este dispositivo. Usa una más liviana.');
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-story-upload-btn';
+    btn.type = 'button';
+    btn.className = 'fdc-story-skip';
+    btn.setAttribute('data-admin-only', 'true');
+    btn.style.marginRight = '6px';
+    btn.textContent = '📷 Foto';
+    btn.onclick = function(ev) {
+      ev.stopPropagation();
+      input.click();
+    };
+
+    header.appendChild(input);
+    const skipBtn = header.querySelector('.fdc-story-skip');
+    header.insertBefore(btn, skipBtn);
+  })();
 </script>
 </body>
 </html>
