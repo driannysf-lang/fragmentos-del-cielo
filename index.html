@@ -3823,7 +3823,7 @@ function isPhoneAlreadyRegistered(phone) {
       }
       try {
         const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
-        current[i] = dataUrl;
+        current[0i] = dataUrl;
         localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
         alert('✅ Imagen guardada en este dispositivo.');
       } catch (err) {
@@ -3834,6 +3834,100 @@ function isPhoneAlreadyRegistered(phone) {
   };
   reader.readAsDataURL(file);
 };
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-story-upload-btn';
+    btn.type = 'button';
+  /* 2. ESTADOS EN VIVO PARA TODOS LOS DISPOSITIVOS (FIREBASE + RESPALDO LOCAL) */
+  (function initStoryUploader() {
+    function applyStoryImages(saved) {
+      if (!Array.isArray(saved) || !window.FDC_STORIES) return;
+      saved.forEach((imgData, idx) => {
+        if (imgData && window.FDC_STORIES[idx]) {
+          window.FDC_STORIES[idx].image = imgData;
+          window.FDC_STORIES[idx].isGradient = false;
+        }
+      });
+      const cur = window.storyIdx || 0;
+      const bg = document.getElementById('fdc-story-bg');
+      if (bg && saved[cur]) {
+        bg.style.backgroundImage = `url('${saved[cur]}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center';
+      }
+    }
+
+    try {
+      const localSaved = JSON.parse(localStorage.getItem('fdc_custom_stories') || 'null');
+      applyStoryImages(localSaved);
+    } catch (e) {}
+
+    if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+      try {
+        firebase.database().ref('fdc_stories').on('value', (snap) => {
+          const val = snap.val();
+          if (val) {
+            const arr = Array.isArray(val) ? val : Object.values(val);
+            applyStoryImages(arr);
+            try { localStorage.setItem('fdc_custom_stories', JSON.stringify(arr)); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    const header = document.querySelector('.fdc-story-header');
+    if (!header || document.getElementById('fdc-story-upload-btn')) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    input.onchange = function(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+          const i = window.storyIdx || 0;
+          if (window.FDC_STORIES && window.FDC_STORIES[i]) {
+            window.FDC_STORIES[i].image = dataUrl;
+            window.FDC_STORIES[i].isGradient = false;
+          }
+          const bg = document.getElementById('fdc-story-bg');
+          if (bg) {
+            bg.style.backgroundImage = `url('${dataUrl}')`;
+            bg.style.backgroundSize = 'cover';
+            bg.style.backgroundPosition = 'center';
+          }
+
+          try {
+            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
+            current[i] = dataUrl;
+            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+          } catch (err) {}
+
+          if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+            firebase.database().ref('fdc_stories/' + i).set(dataUrl)
+              .then(() => alert('✅ Imagen publicada en vivo para todos los dispositivos.'))
+              .catch(err => alert('Error al subir a Firebase: ' + err.message));
+          } else {
+            alert('✅ Imagen guardada solo en este dispositivo.');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
 
     const btn = document.createElement('button');
     btn.id = 'fdc-story-upload-btn';
@@ -3882,15 +3976,22 @@ function isPhoneAlreadyRegistered(phone) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function fdcGoOracion(btn) {
+    function fdcGoOracion(btn) {
     fdcSetActiveNav(btn);
-    const formOrTextarea = document.querySelector('textarea, #contact-form, form');
-    if (formOrTextarea) {
-      formOrTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // 1. Si el formulario de oración ya está visible en pantalla, baja directo a él
+    const visibleTextarea = Array.from(document.querySelectorAll('textarea, form'))
+      .find(el => el.offsetParent !== null);
+    if (visibleTextarea) {
+      visibleTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    // 2. Si está oculto, busca y toca el botón de Oración o Contáctanos
+    const targetBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button, .grid-menu div'))
+      .find(el => /oraci[oó]n|petici[oó]n|cont[aá]ctanos/i.test(el.textContent || '') && typeof el.click === 'function');
+    if (targetBtn) {
+      targetBtn.click();
     } else {
-      const contactBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
-        .find(el => /oración|oracion|contáctanos|contactanos/i.test(el.textContent || ''));
-      if (contactBtn) contactBtn.click();
+      alert('Abre el botón "Contáctanos" en el menú principal para enviar tu petición de oración.');
     }
   }
 
@@ -3900,6 +4001,27 @@ function isPhoneAlreadyRegistered(phone) {
       .find(el => /nosotros|quiénes somos|quienes somos/i.test(el.textContent || ''));
     if (nosBtn) nosBtn.click();
   }
+      /* 3. ACTUALIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS DESDE REGISTRADOS */
+  function fdcSyncStatsWithRegistered() {
+    const users = (window.appState && Array.isArray(appState.registeredUsers)) ? appState.registeredUsers : [];
+    const total = users.length;
+    if (total === 0) return;
+
+    // Busca la tarjeta de "Total Miembros" y reemplaza el 0 por el total real
+    const allCards = Array.from(document.querySelectorAll('div, span, p'));
+    const labelEl = allCards.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
+    if (labelEl && labelEl.parentElement) {
+      const numEl = Array.from(labelEl.parentElement.children)
+        .find(child => child !== labelEl && /^\d+$/.test((child.textContent || '').trim()));
+      if (numEl && parseInt(numEl.textContent, 10) < total) {
+        numEl.textContent = String(total);
+      }
+    }
+  }
+
+  // Ejecutar al cargar y cada 2 segundos para mantenerlo actualizado tras sincronizar Firebase
+  setTimeout(fdcSyncStatsWithRegistered, 1500);
+  setInterval(fdcSyncStatsWithRegistered, 2500);
     </script>
 </body>
 </html>
