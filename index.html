@@ -4120,36 +4120,39 @@ function isPhoneAlreadyRegistered(phone) {
       overlay.style.display = 'flex';
       overlay.style.zIndex = '99999';
       if (typeof window.initStories === 'function') window.initStories();
-    } else {
-      alert('No se encontró el contenedor de estados (fdc-stories-overlay).');
-    }
-  }
-
-  /* === 2. AGREGAR BOTÓN "📸 EDITAR ESTADOS" DENTRO DEL MENÚ (SOLO PASTORES) === */
-  function fdcInjectStoryAdminBtn() {
-    if (document.getElementById('fdc-admin-stories-btn')) return;
-    const drawer = document.getElementById('drawer');
-    if (!drawer) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'fdc-admin-stories-btn';
-    btn.type = 'button';
-    btn.textContent = '📸 Editar Estados (En Vivo)';
-    btn.style.cssText = 'width:100%; text-align:left; background:#0f2942; color:#fff; border:none; border-radius:8px; padding:11px 14px; font-weight:700; margin:8px 0; cursor:pointer; font-size:14px;';
-    btn.onclick = function() {
-      if (typeof toggleDrawer === 'function') toggleDrawer();
-      else {
-        drawer.classList.remove('open');
-        const bd = document.getElementById('drawer-backdrop');
-        if (bd) bd.classList.remove('open');
+<script>
+  /* === 1. CARRUSEL INFINITO EN LA BARRA INFERIOR === */
+  (function initInfiniteNav() {
+    const nav = document.getElementById('fdc-bottom-nav');
+    const track = document.getElementById('fdc-nav-track');
+    if (!nav || !track || track.dataset.cloned) return;
+    const originalHTML = track.innerHTML;
+    track.innerHTML = originalHTML + originalHTML + originalHTML;
+    track.dataset.cloned = '1';
+    const setWidth = track.scrollWidth / 3;
+    nav.scrollLeft = setWidth;
+    nav.addEventListener('scroll', () => {
+      if (nav.scrollLeft <= 5) {
+        nav.scrollLeft += setWidth;
+      } else if (nav.scrollLeft >= setWidth * 2 - 5) {
+        nav.scrollLeft -= setWidth;
       }
-      fdcOpenStoriesEditor();
-    };
-    drawer.appendChild(btn);
-  }
-  setTimeout(fdcInjectStoryAdminBtn, 800);
+    });
+  })();
 
-  /* === 3. BARRA INFERIOR: RESPUESTA INMEDIATA AL TOQUE (CELULAR Y PC) === */
+  /* === 2. VERIFICAR SI ES PASTOR PRINCIPAL (SOLO ADMIN) === */
+  function fdcIsAdmin() {
+    const bodyText = document.body ? document.body.innerText : '';
+    const hasAdminBanner = /acceso:\s*pastores principales/i.test(bodyText);
+    const hasLogout = Boolean(
+      Array.from(document.querySelectorAll('button')).find(
+        b => /cerrar sesi[oó]n/i.test(b.textContent || '') && b.offsetParent !== null
+      )
+    );
+    return hasAdminBanner && hasLogout;
+  }
+
+  /* === 3. BOTONES DE LA BARRA INFERIOR === */
   document.addEventListener('click', function(ev) {
     const btn = ev.target.closest('#fdc-bottom-nav .fdc-nav-btn');
     if (!btn) return;
@@ -4195,6 +4198,180 @@ function isPhoneAlreadyRegistered(phone) {
       if (nosBtn) nosBtn.click();
     }
   });
+
+  /* === 4. BOTÓN "📸 EDITAR ESTADOS (EN VIVO)" EN EL MENÚ (SOLO PASTORES) === */
+  function fdcOpenStoriesEditor() {
+    const overlay = document.getElementById('fdc-stories-overlay');
+    if (overlay) {
+      overlay.classList.remove('hidden-stories');
+      overlay.style.display = 'flex';
+      overlay.style.zIndex = '99999';
+      if (typeof window.initStories === 'function') window.initStories();
+    }
+  }
+
+  function fdcInjectStoryAdminBtn() {
+    if (document.getElementById('fdc-admin-stories-btn')) return;
+    const drawer = document.getElementById('drawer');
+    if (!drawer) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-admin-stories-btn';
+    btn.type = 'button';
+    btn.textContent = '📸 Editar Estados (En Vivo)';
+    btn.style.cssText = 'width:100%; text-align:left; background:#0f2942; color:#fff; border:none; border-radius:8px; padding:11px 14px; font-weight:700; margin:8px 0; cursor:pointer; font-size:14px;';
+    btn.onclick = function() {
+      if (typeof toggleDrawer === 'function') toggleDrawer();
+      else {
+        drawer.classList.remove('open');
+        const bd = document.getElementById('drawer-backdrop');
+        if (bd) bd.classList.remove('open');
+      }
+      fdcOpenStoriesEditor();
+    };
+    drawer.appendChild(btn);
+  }
+  setTimeout(fdcInjectStoryAdminBtn, 800);
+
+  /* === 5. SUBIDA DE FOTOS EN VIVO A FIREBASE (SOLO PASTORES) === */
+  (function initStoryUploader() {
+    function applyStoryImages(saved) {
+      if (!Array.isArray(saved) || !window.FDC_STORIES) return;
+      saved.forEach((imgData, idx) => {
+        if (imgData && window.FDC_STORIES[idx]) {
+          window.FDC_STORIES[idx].image = imgData;
+          window.FDC_STORIES[idx].isGradient = false;
+        }
+      });
+      const cur = window.storyIdx || 0;
+      const bg = document.getElementById('fdc-story-bg');
+      if (bg && saved[cur]) {
+        bg.style.backgroundImage = `url('${saved[cur]}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center';
+      }
+    }
+
+    try {
+      applyStoryImages(JSON.parse(localStorage.getItem('fdc_custom_stories') || 'null'));
+    } catch (e) {}
+
+    if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+      try {
+        firebase.database().ref('fdc_stories').on('value', (snap) => {
+          const val = snap.val();
+          if (val) {
+            const arr = Array.isArray(val) ? val : Object.values(val);
+            applyStoryImages(arr);
+            try { localStorage.setItem('fdc_custom_stories', JSON.stringify(arr)); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    const header = document.querySelector('.fdc-story-header');
+    if (!header || document.getElementById('fdc-story-upload-btn')) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    input.onchange = function(ev) {
+      if (!fdcIsAdmin()) {
+        alert('Solo Pastores Principales pueden cambiar las imágenes.');
+        return;
+      }
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          const i = window.storyIdx || 0;
+          if (window.FDC_STORIES && window.FDC_STORIES[i]) {
+            window.FDC_STORIES[i].image = dataUrl;
+            window.FDC_STORIES[i].isGradient = false;
+          }
+          const bg = document.getElementById('fdc-story-bg');
+          if (bg) {
+            bg.style.backgroundImage = `url('${dataUrl}')`;
+            bg.style.backgroundSize = 'cover';
+            bg.style.backgroundPosition = 'center';
+          }
+          try {
+            const current = JSON.parse(localStorage.getItem('fdc_custom_stories') || '[]');
+            current[i] = dataUrl;
+            localStorage.setItem('fdc_custom_stories', JSON.stringify(current));
+          } catch (err) {}
+          if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.database === 'function') {
+            firebase.database().ref('fdc_stories/' + i).set(dataUrl)
+              .then(() => alert('✅ Imagen publicada en vivo para todos los dispositivos.'))
+              .catch(err => alert('Error al subir a Firebase: ' + err.message));
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const btn = document.createElement('button');
+    btn.id = 'fdc-story-upload-btn';
+    btn.type = 'button';
+    btn.className = 'fdc-story-skip';
+    btn.style.marginRight = '6px';
+    btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+    btn.textContent = '📷 Foto';
+    btn.onclick = function(ev) {
+      ev.stopPropagation();
+      if (fdcIsAdmin()) input.click();
+    };
+
+    header.appendChild(input);
+    const skipBtn = header.querySelector('.fdc-story-skip');
+    header.insertBefore(btn, skipBtn);
+
+    setInterval(() => {
+      btn.style.display = fdcIsAdmin() ? 'inline-flex' : 'none';
+    }, 1000);
+  })();
+
+  /* === 6. SINCRONIZAR "TOTAL MIEMBROS" EN ESTADÍSTICAS === */
+  function fdcSyncStatsWithRegistered() {
+    const users = (window.appState && Array.isArray(appState.registeredUsers)) ? appState.registeredUsers : [];
+    const total = users.length;
+    if (total === 0) return;
+
+    const allEls = Array.from(document.querySelectorAll('div, span, p'));
+    const labelEl = allEls.find(el => el.children.length === 0 && /total miembros/i.test((el.textContent || '').trim()));
+    if (labelEl && labelEl.parentElement) {
+      const numEl = Array.from(labelEl.parentElement.children)
+        .find(child => child !== labelEl && /^\d+$/.test((child.textContent || '').trim()));
+      if (numEl && parseInt(numEl.textContent, 10) < total) {
+        numEl.textContent = String(total);
+      }
+    }
+  }
+  setTimeout(fdcSyncStatsWithRegistered, 1500);
+  setInterval(fdcSyncStatsWithRegistered, 2000);
+
+  /* === 7. ANIMACIÓN AL DESLIZAR === */
+  (function initScrollReveal() {
+    const targets = document.querySelectorAll('.grid-menu > *, .card, .panel');
+    targets.forEach(el => el.classList.add('fdc-reveal'));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('fdc-visible');
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(el => observer.observe(el));
+  })();
 </script>
 </body>
 </html>
