@@ -1842,7 +1842,8 @@ function submitFirstTimeRegistration() {
   }
   
 function openRegisteredUsersModal() {
-  if (!isWallAdmin()) {
+    const isVision = /perfil activo:\s*pastor de la visi[oó]n/i.test(document.body.innerText || '');
+  if (!isWallAdmin() && !isVision) {
     alert('Solo Pastores Principales pueden ver la lista de registrados.');
     return;
   }
