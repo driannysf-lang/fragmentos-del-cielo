@@ -3576,23 +3576,23 @@ function isPhoneAlreadyRegistered(phone) {
 </script>
 <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
 <!-- BARRA INFERIOR SIN "CUMPLEAÑOS" Y CON DESPLAZAMIENTO INFINITO -->
+<!-- BARRA INFERIOR CON ACCIONES CONECTADAS -->
 <nav id="fdc-bottom-nav" aria-label="Navegación principal">
   <div class="fdc-nav-track" id="fdc-nav-track">
-    <button type="button" class="fdc-nav-btn active" onclick="window.scrollTo({top:0, behavior:'smooth'});">
+    <button type="button" class="fdc-nav-btn active" onclick="fdcGoHome(this)">
       <span class="ico">🏠</span><span>Inicio</span>
     </button>
-    <button type="button" class="fdc-nav-btn" onclick="const f = document.querySelector('textarea, form'); if(f) f.scrollIntoView({behavior:'smooth', block:'center'});">
+    <button type="button" class="fdc-nav-btn" onclick="fdcGoOracion(this)">
       <span class="ico">🙏</span><span>Oración</span>
     </button>
-    <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=\"toggleMenu\"], [onclick*=\"Menu\"], button[aria-label*=\"Menú\"]')?.click();">
+    <button type="button" class="fdc-nav-btn" onclick="fdcOpenMenu(this)">
       <span class="ico">☰</span><span>Menú</span>
     </button>
-    <button type="button" class="fdc-nav-btn" onclick="document.querySelector('[onclick*=\"Nosotros\"], [onclick*=\"nosotros\"], [id*=\"nosotros\"]')?.click();">
+    <button type="button" class="fdc-nav-btn" onclick="fdcGoNosotros(this)">
       <span class="ico">🕊️</span><span>Nosotros</span>
     </button>
   </div>
 </nav>
-
 <script>
   /* ======== 1. CONFIGURACIÓN DE ESTADOS (BIENVENIDA) ======== */
     const FDC_STORIES = [
@@ -3835,5 +3835,53 @@ function isPhoneAlreadyRegistered(phone) {
     header.insertBefore(btn, skipBtn);
   })();
 </script>
+    /* Funciones reales para los 4 botones de la barra inferior */
+  function fdcSetActiveNav(btn) {
+    document.querySelectorAll('#fdc-bottom-nav .fdc-nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function fdcOpenMenu(btn) {
+    fdcSetActiveNav(btn);
+    // Busca el botón del menú hamburguesa o abre directamente el drawer
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    if (typeof toggleDrawer === 'function') {
+      toggleDrawer();
+    } else if (drawer) {
+      drawer.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('open');
+    } else {
+      const m = document.querySelector('[onclick*="toggleDrawer"], [onclick*="Drawer"], [onclick*="Menu"]');
+      if (m) m.click();
+    }
+  }
+
+  function fdcGoHome(btn) {
+    fdcSetActiveNav(btn);
+    const homeBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a'))
+      .find(el => /portada principal|inicio/i.test(el.textContent || ''));
+    if (homeBtn) homeBtn.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function fdcGoOracion(btn) {
+    fdcSetActiveNav(btn);
+    const formOrTextarea = document.querySelector('textarea, #contact-form, form');
+    if (formOrTextarea) {
+      formOrTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      const contactBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
+        .find(el => /oración|oracion|contáctanos|contactanos/i.test(el.textContent || ''));
+      if (contactBtn) contactBtn.click();
+    }
+  }
+
+  function fdcGoNosotros(btn) {
+    fdcSetActiveNav(btn);
+    const nosBtn = Array.from(document.querySelectorAll('#drawer button, #drawer a, .grid-menu button'))
+      .find(el => /nosotros|quiénes somos|quienes somos/i.test(el.textContent || ''));
+    if (nosBtn) nosBtn.click();
+  }
 </body>
 </html>
